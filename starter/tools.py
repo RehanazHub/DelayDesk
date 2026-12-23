@@ -8,6 +8,7 @@ Rules of thumb (Agent Builder, Class 2 at 56:00 and Class 9 at 1:15:07):
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
 import sqlite3
@@ -81,6 +82,66 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
             "delay_codes": codes}
 
 
+def _clean_name(name: str) -> str:
+    """Trim, collapse repeated spaces and ignore case."""
+    return " ".join(name.split()).casefold()
+
+
+def _same_person(typed: str, first: str, last: str) -> bool:
+    """Claims Handbook section 10: same last name, and first names start with the same three letters."""
+    parts = typed.split(" ")
+    return len(parts) == 2 and parts[1] == _clean_name(last) and parts[0][:3] == _clean_name(first)[:3]
+
+
+@tool
+def verify_passenger(pnr: str | None = None, full_name: str | None = None) -> dict:
+    """Verify a passenger by booking reference (PNR) and full name ("First Last"). Both are required.
+
+    status "success" returns the matching passengers.csv row. "error", "Reject", "not_found" and "name_mismatch"
+    carry an "error" message; "Reject" for a repeated name means the claimant must call the call center."""
+    pnr = (pnr or "").strip().upper()
+    name = _clean_name(full_name or "")
+    if not pnr:
+        return {"status": "error", "error": "PNR is required and was not provided."}
+    if not name:
+        return {"status": "Reject", "error": "Name is required to check further"}
+    with open(os.path.join(DATA, "csv", "passengers.csv"), encoding="utf-8", newline="") as fh:
+        booking = [r for r in csv.DictReader(fh) if r["pnr"].upper() == pnr]
+    if not booking:
+        return {"status": "not_found", "error": "No booking found for PNR."}
+    matches = [r for r in booking if _clean_name(f"{r['first_name']} {r['last_name']}") == name]
+    if not matches:  # no exact full name: fall back to the three-letter rule
+        matches = [r for r in booking if _same_person(name, r["first_name"], r["last_name"])]
+    if not matches:
+        return {"status": "name_mismatch", "error": "PNR does not match the name provided. Please recheck the PNR."}
+    if len(matches) > 1:
+        return {"status": "Reject", "error": "Call call center for more assistance"}
+    return {"status": "success", **matches[0]}
+
+
+@tool
+def verify_flight_operated(flight_no: str | None = None, dep_date_local: str | None = None) -> dict:
+    """Check who operated a flight and whether Corvia handles the claim (flight_no like "CVR 131", local date YYYY-MM-DD).
+    Take both from the booking (find_booking), not from the claim form, which is often wrong.
+
+    status "success" means Corvia operated it; "deny" carries a "reason" code; "Reject" and "not_found" carry an
+    "error". A found flight also returns its route, operating_carrier and flight_status (OPERATED or CANCELLED)."""
+    fn = " ".join((flight_no or "").upper().replace("CVR", "CVR ").split())
+    date = (dep_date_local or "").strip()
+    if not fn or not date:
+        return {"status": "Reject", "error": "Flight number and date are required to check further"}
+    with open(os.path.join(DATA, "csv", "flights.csv"), encoding="utf-8", newline="") as fh:
+        f = next((r for r in csv.DictReader(fh) if r["flight_no"] == fn and r["dep_date_local"] == date), None)
+    if f is None:
+        return {"status": "not_found", "error": "No flight found for this number and date."}
+    flight = {k: f[k] for k in ("flight_no", "dep_date_local", "origin", "destination", "operating_carrier")}
+    flight["flight_status"] = f["status"]
+    if f["operating_carrier"] == "CVR":
+        return {"status": "success", **flight}
+    reason = "OPERATED_BY_PARTNER" if f["origin"] == "VIE" else "NOT_IN_SCOPE"
+    return {"status": "deny", "reason": reason, **flight}
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -101,4 +162,4 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, find_booking, get_flight]
+TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated]
