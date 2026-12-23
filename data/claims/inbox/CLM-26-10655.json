@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10655",
+  "received_utc": "2026-11-19T11:15:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "JXVQ6D",
+  "flight_number": "CVR401",
+  "flight_date": "2026-11-11",
+  "route": "VIE-DEL",
+  "passengers": [
+    {
+      "first_name": "Aisha",
+      "last_name": "Gupta"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Our flight to Delhi landed 3.5 hours late. I want the full 600 euro.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10655_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Aisha Gupta",
+    "iban": "AT961115149985748489"
+  },
+  "agency": null,
+  "message": "Dear Sir/Madam,\n\nThis is regarding my booking JXVQ6D, flight CVR401 from Vienna to Delhi on 2026-11-11.\n\nOur flight landed in Delhi 3.5 hours late. After such a long journey this was very tiring, and my family had been waiting at the airport since the original time. I had to take leave the next day just to recover.\n\nAs per the EU rules I am entitled to compensation, and since Delhi is a long-haul flight I want the full 600 euro. Kindly process it at the earliest and let me know if any documents are required from my side.\n\nRegards,\nAisha\n"
+}

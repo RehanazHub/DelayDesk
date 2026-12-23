@@ -1,0 +1,14 @@
+[Scanned receipt: text recognised by OCR, layout approximate]
+
+VIE AIRPORT SPAR GOURMET
+UID: ATU81751584
+Beleg Nr. 7049
+Date: 02.11.2026  Time: 10:10
+----------------------------------
+Sandwich                     8.50
+Water                        3.20
+Beer 0.5l                    6.40
+----------------------------------
+TOTAL EUR                   18.10
+Paid by card **** 6220
+Thank you!

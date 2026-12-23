@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10601",
+  "received_utc": "2026-10-17T21:00:00Z",
+  "channel": "web_form",
+  "language": "de",
+  "booking_reference": "RSWXSZ",
+  "flight_number": "CVR104",
+  "flight_date": "2026-10-15",
+  "route": "FRA-VIE",
+  "passengers": [
+    {
+      "first_name": "Lena",
+      "last_name": "Gruber"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Flug von Frankfurt nach Wien, über 3 Stunden Verspätung.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10601_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Lena Gruber",
+    "iban": "DE85402072229198250931"
+  },
+  "agency": null,
+  "message": "Guten Tag,\n\nich schreibe wegen meiner Buchung RSWXSZ, Flug CVR104 von Frankfurt nach Wien am 15.10.2026. Der Flug hatte über 3 Stunden Verspätung. Am Gate gab es kaum Informationen, und ich habe am Ende einen ganzen Abend verloren, den ich anders geplant hatte.\n\nIch möchte meine Ausgleichszahlung nach der EU-Fluggastrechteverordnung geltend machen. Bitte teilen Sie mir mit, welche Unterlagen Sie noch von mir brauchen und wie lange die Bearbeitung ungefähr dauert.\n\nFreundliche Grüße\nLena"
+}

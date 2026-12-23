@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10433",
+  "received_utc": "2026-11-20T08:04:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "HTWRPP",
+  "flight_number": "CVR342",
+  "flight_date": "2026-11-16",
+  "route": "LHR-VIE",
+  "passengers": [
+    {
+      "first_name": "Hannah",
+      "last_name": "Hughes"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "London to Vienna, landed 3.5 hours late. I'm told EU rules don't apply since Brexit?",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10433_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Hannah Hughes",
+    "iban": "IE31AIBK22160990966662"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI flew CVR342 from London Heathrow to Vienna (LHR to VIE) on 2026-11-16, booking reference HTWRPP. We landed 3.5 hours late, which was a right pain after a long week. I've since been told that EU rules don't apply since Brexit, but I'm not convinced that's the whole story as the flight was with an airline flying into Vienna. Could you tell me plainly whether I can claim compensation? I'd rather have a proper answer than a vague one.\n\nCheers,\nHannah\n"
+}

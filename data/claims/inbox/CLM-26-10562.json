@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10562",
+  "received_utc": "2026-11-30T23:59:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "KEX56D",
+  "flight_number": "CVR131",
+  "flight_date": "2026-11-26",
+  "route": "VIE-AMS",
+  "passengers": [
+    {
+      "first_name": "Tomasz",
+      "last_name": "Horváth"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "FlightRadar says we landed 2h52 late, but we sat on the aircraft waiting for the bus for ages. Please check.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Tomasz Horváth",
+    "iban": "CZ4774923737047871578899"
+  },
+  "agency": null,
+  "message": "Hello,\n\nRegarding CVR131 from Vienna to Amsterdam on 2026-11-26, booking reference KEX56D. FlightRadar says we landed 2h52 late, but we then sat on the aircraft waiting for the bus for ages, so for the passengers it felt like much more. Please check your own records for the actual arrival time, because I suspect the app does not tell the whole story. If the delay counts for compensation I would like to claim it.\n\nBest,\nTomasz\n"
+}

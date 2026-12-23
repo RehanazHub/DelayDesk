@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10442",
+  "received_utc": "2026-11-30T18:12:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "Z2XA5C",
+  "flight_number": "CVR 121",
+  "flight_date": "2023-10-05",
+  "route": "VIE-CDG",
+  "passengers": [
+    {
+      "first_name": "Camille",
+      "last_name": "Laurent"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "In October 2023 my flight to Paris was 4 hours late, I just learned about EU261.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Camille Laurent",
+    "iban": "FR4750269320912702973545220"
+  },
+  "agency": null,
+  "message": "Dear Corvia Airways,\n\nIn October 2023 my flight to Paris, CVR 121 from Vienna on 2023-10-05 (booking Z2XA5C), was 4 hours late. I did not know about EU261 at the time and only found out recently that passengers can claim compensation for a delay like that.\n\nI know it was a while ago, but I would like to ask whether I can still make a claim. Please tell me what the rules allow and what I should send you.\n\nBest wishes,\nCamille"
+}

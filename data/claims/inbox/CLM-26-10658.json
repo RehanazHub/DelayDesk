@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10658",
+  "received_utc": "2026-10-07T18:32:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "2JLSRJ",
+  "flight_number": "CVR 191",
+  "flight_date": "2026-10-02",
+  "route": "VIE-ATH",
+  "passengers": [
+    {
+      "first_name": "Luca",
+      "last_name": "Marino"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Athens flight delayed 4 hours 20 because of your own staff strike.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Luca Marino",
+    "iban": "IT9784264522003389955793237"
+  },
+  "agency": null,
+  "message": "Hello,\n\nBooking 2JLSRJ, flight CVR 191, Vienna to Athens on 2026-10-02. We were delayed 4 hours 20 minutes, and the reason we were given was your own staff strike. A strike by your own people is not something I should have to pay for with half a day of my holiday, so I do not accept this as an excuse. I am claiming the compensation I am due.\n\nPlease confirm in writing how you are handling this and how long it will take.\n\nThank you,\nLuca"
+}

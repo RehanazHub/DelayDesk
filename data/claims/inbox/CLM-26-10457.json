@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10457",
+  "received_utc": "2026-12-04T00:37:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "8A3467",
+  "flight_number": "CVR191",
+  "flight_date": "2026-11-25",
+  "route": "VIE-ATH",
+  "passengers": [
+    {
+      "first_name": "Chiara",
+      "last_name": "Bianchi"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "I was on CVR 191, 3h20 late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10457_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Chiara Bianchi",
+    "iban": "IT5768660232943862523146824"
+  },
+  "agency": null,
+  "message": "Hi,\n\nJust writing about my flight on 2026-11-25, CVR191 from Vienna to Athens, booking 8A3467. I was on CVR 191 and it was 3h20 late. It does not sound like much written down, but after a full day of travel it really felt like forever.\n\nI would like to claim whatever compensation applies. Could you tell me how to go about it and how long it normally takes? I have kept my boarding pass.\n\nThanks,\nChiara"
+}

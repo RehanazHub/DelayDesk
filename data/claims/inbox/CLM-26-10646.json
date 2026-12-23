@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10646",
+  "received_utc": "2026-11-29T11:16:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "AG9TFR",
+  "flight_number": "CVR221",
+  "flight_date": "2026-11-20",
+  "route": "VIE-HEL",
+  "passengers": [
+    {
+      "first_name": "Mikael",
+      "last_name": "Virtanen"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Helsinki flight 3 hours 10 late. Isn't Helsinki more than 1500 km from Vienna? Then it should be 400.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Mikael Virtanen",
+    "iban": "SE9573432152415397262413"
+  },
+  "agency": null,
+  "message": "Hello,\n\nMy flight CVR221 from Vienna to Helsinki on 2026-11-20, booking reference AG9TFR, was 3 hours 10 late. Isn't Helsinki more than 1500 km from Vienna? If so, I believe the compensation should be 400 and not the lower amount your site seems to suggest. Please check the distance and confirm what I am owed. Thanks.\n\nMikael\n"
+}

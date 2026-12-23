@@ -1,0 +1,37 @@
+{
+  "claim_id": "CLM-26-10652",
+  "received_utc": "2026-11-01T21:20:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "2R5UPR",
+  "flight_number": "CVR 241",
+  "flight_date": "2026-10-27",
+  "route": "VIE-PRG",
+  "passengers": [
+    {
+      "first_name": "Bence",
+      "last_name": "Novák"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "2 and a half hours waiting at the gate. I attach my food receipt.",
+  "expenses": [
+    {
+      "type": "meal",
+      "amount": 14.3,
+      "currency": "EUR",
+      "receipt": "CLM-26-10652_receipt_1_meal.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10652_receipt_1_meal.txt",
+    "CLM-26-10652_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Bence Novák",
+    "iban": "CZ2911206468066146906039"
+  },
+  "agency": null,
+  "message": "Hi,\n\nFlight CVR 241, Vienna to Prague, 2026-10-27, booking 2R5UPR. I spent 2 and a half hours waiting at the gate and I attach my food receipt, since I had to buy a meal while I was stuck there.\n\nI'd like the compensation I am entitled to and the cost of my meal reimbursed. It is not a lot of money, but it was a pointless wait and I would like it acknowledged.\n\nBence"
+}

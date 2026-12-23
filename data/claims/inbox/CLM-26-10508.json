@@ -1,0 +1,33 @@
+{
+  "claim_id": "CLM-26-10508",
+  "received_utc": "2026-10-04T13:09:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "G36HMG",
+  "flight_number": "CVR 451",
+  "flight_date": "2026-09-26",
+  "route": "VIE-JFK",
+  "passengers": [
+    {
+      "first_name": "Ryan",
+      "last_name": "Clarke"
+    },
+    {
+      "first_name": "Emily",
+      "last_name": "Clarke"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "My husband and I arrived at JFK more than 4 hours late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10508_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Ryan Clarke",
+    "iban": "IE82AIBK67251027053940"
+  },
+  "agency": null,
+  "message": "Dear Corvia,\n\nMy husband and I flew from Vienna to New York on CVR 451, 2026-09-26 (VIE to JFK), booking reference G36HMG, and we arrived at JFK more than 4 hours late. The claim is for both of us, Ryan Clarke and Emily Clarke. We had a dinner booked on arrival which we obviously missed. We would like the compensation we are owed for the delay, and I would be glad if you could reply to this one address and not send separate emails to each of us.\n\nThank you,\nRyan\n"
+}

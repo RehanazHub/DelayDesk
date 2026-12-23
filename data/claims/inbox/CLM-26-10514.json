@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10514",
+  "received_utc": "2026-11-03T03:11:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "TH473R",
+  "flight_number": "CVR441",
+  "flight_date": "2026-10-30",
+  "route": "VIE-DOH",
+  "passengers": [
+    {
+      "first_name": "Marija",
+      "last_name": "Novák"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "We landed in Doha 3h16 late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Marija Novák",
+    "iban": "CZ7684901603281179034275"
+  },
+  "agency": null,
+  "message": "Hi Corvia,\n\nI am claiming for flight CVR441 from Vienna to Doha on 2026-10-30, booking TH473R. We landed in Doha 3h16 late. I know it is not a huge delay on paper but it threw off my whole first day there, including a transfer I had booked, and no one at your desk seemed bothered.\n\nPlease check what I am owed and send me the next steps.\n\nMarija"
+}

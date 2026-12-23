@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10682",
+  "received_utc": "2026-11-29T14:57:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "HPMLUN",
+  "flight_number": "CVR201",
+  "flight_date": "2026-11-23",
+  "route": "VIE-CPH",
+  "passengers": [
+    {
+      "first_name": "Ingrid",
+      "last_name": "Virtanen"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Copenhagen flight cancelled 10 days before, we were moved to an earlier flight.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10682_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Ingrid Virtanen",
+    "iban": "SE1712937501655010033189"
+  },
+  "agency": null,
+  "message": "Hi,\n\nI am writing about booking HPMLUN, flight CVR201 from Vienna to Copenhagen on 2026-11-23. The Copenhagen flight was cancelled 10 days before, and instead of a flight at a sensible time we were moved to an earlier one, which meant leaving at a ridiculous hour and cutting our plans short.\n\nI did not choose that change and I think I am entitled to compensation for the cancellation. Could you tell me how this is handled and what you need from me?\n\nIngrid"
+}

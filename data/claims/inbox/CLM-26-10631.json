@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10631",
+  "received_utc": "2026-11-16T03:06:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "U23QPT",
+  "flight_number": "CVR241",
+  "flight_date": "2026-11-13",
+  "route": "VIE-PRG",
+  "passengers": [
+    {
+      "first_name": "Andrei",
+      "last_name": "Popescu"
+    }
+  ],
+  "issue_type": "denied_boarding",
+  "stated_issue": "The gate staff refused to let me board. This is denied boarding, I want 250 euro.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10631_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Andrei Popescu",
+    "iban": "CZ1941041117326762587802"
+  },
+  "agency": null,
+  "message": "Hello,\n\nOn 2026-11-13 I was supposed to fly CVR241 from Vienna to Prague (VIE to PRG), booking reference U23QPT. The gate staff refused to let me board, with no real reason that I could accept. This is denied boarding and I want 250 euro as compensation. I was at the gate on time and I did nothing wrong. Please confirm you have received my claim.\n\nAndrei\n"
+}

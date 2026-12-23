@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   BENNETT/EMILY
+FROM   LCA     TO   VIE
+FLIGHT CVR 292     DATE 03NOV     BOARDING 1400Z
+SEAT   16D     GATE  F21     SEQ 120
+PNR    8WDAFE
+
+Gate closes 20 minutes before departure.

@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10439",
+  "received_utc": "2026-12-02T13:18:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "8E4VSM",
+  "flight_number": "CVR 101",
+  "flight_date": "2026-11-30",
+  "route": "VIE-FRA",
+  "passengers": [
+    {
+      "first_name": "Georgi",
+      "last_name": "Horváth"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Frankfurt flight 4 hours late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10439_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Georgi Horváth",
+    "iban": "CZ4298365154049714382017"
+  },
+  "agency": null,
+  "message": "Dear Customer Relations,\n\nFlight CVR 101, Vienna to Frankfurt, on 2026-11-30, booking 8E4VSM. The Frankfurt flight was 4 hours late and I am done with generic answers from your airline.\n\nI have already spoken to my lawyer. If the compensation is not paid within 14 days, we will go to court against Corvia. I would much prefer to avoid that, so please deal with this promptly.\n\nGeorgi"
+}

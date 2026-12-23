@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10643",
+  "received_utc": "2026-11-13T08:06:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "JTDRYY",
+  "flight_number": "CVR 7401",
+  "flight_date": "2026-11-05",
+  "route": "DEL-VIE",
+  "passengers": [
+    {
+      "first_name": "Aisha",
+      "last_name": "Banerjee"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "I booked Corvia, flight CVR 7401 Delhi to Vienna, it was 6 hours late. Corvia must pay.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SWIFT",
+    "account_holder": "Aisha Banerjee",
+    "bank": "HDFC Bank Ltd",
+    "swift_bic": "HDFCINBBXXX",
+    "account_number": "24694926722959"
+  },
+  "agency": null,
+  "message": "To Corvia Customer Care,\n\nI booked Corvia, flight CVR 7401 from Delhi to Vienna (DEL to VIE) on 2026-11-05, booking reference JTDRYY. It was 6 hours late. Six hours of sitting in the airport with almost no information. Corvia must pay the compensation for this, it is not a favour, it is the law. I am sending this claim through your form and I expect a proper reply, not an automatic message.\n\nAisha\n"
+}

@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   IVANOV/TOMASZ
+FROM   VIE     TO   OTP
+FLIGHT CVR 261     DATE 10NOV     BOARDING 1205Z
+SEAT   8C     GATE  F5     SEQ 016
+PNR    RHGE7G
+
+Gate closes 20 minutes before departure.

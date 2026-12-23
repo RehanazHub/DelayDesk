@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10535",
+  "received_utc": "2026-11-07T02:27:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "74TEC8",
+  "flight_number": "CVR103",
+  "flight_date": "2026-11-04",
+  "route": "VIE-FRA",
+  "passengers": [
+    {
+      "first_name": "Andrei",
+      "last_name": "Kowalski"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Frankfurt evening flight, delayed by 3 hours.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10535_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Andrei Kowalski",
+    "iban": "CZ7303199878545279592842"
+  },
+  "agency": null,
+  "message": "Hello,\n\nFlight CVR103, Vienna to Frankfurt, 2026-11-04, booking 74TEC8. It was the evening flight to Frankfurt and it was delayed by 3 hours. I ended up getting in very late and missing the last connection home, which was annoying and nobody at the airport had much to say about it.\n\nI would like to claim compensation for this. Please let me know what documents you need.\n\nAndrei"
+}

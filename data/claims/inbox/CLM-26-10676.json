@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10676",
+  "received_utc": "2026-10-23T13:21:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "P4GUVN",
+  "flight_number": "CVR291",
+  "flight_date": "2026-10-20",
+  "route": "VIE-LCA",
+  "passengers": [
+    {
+      "first_name": "Chloe",
+      "last_name": "Thompson"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Flight to Larnaca was delayed more than 3 and a half hours.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Chloe Thompson",
+    "iban": "IE10AIBK73076716775991"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI'm writing about my flight CVR291 from Vienna to Larnaca on 2026-10-20, booking reference P4GUVN.\n\nThe flight was delayed by more than three and a half hours. We sat at the gate with almost no information and kept getting \"a few more minutes\" from staff who clearly didn't know either. I'd arranged an airport pickup in Larnaca and had to cancel and rebook it, and the first evening of my trip was basically gone.\n\nI understand that under EU rules I'm entitled to compensation for a delay like this, so I'd like to make a claim. Please tell me if you need anything else from me.\n\nThanks,\nChloe\n"
+}

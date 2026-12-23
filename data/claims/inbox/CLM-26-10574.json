@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10574",
+  "received_utc": "2026-12-10T04:50:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "Y997S3",
+  "flight_number": "CVR171",
+  "flight_date": "2026-12-05",
+  "route": "VIE-LIS",
+  "passengers": [
+    {
+      "first_name": "Stefan",
+      "last_name": "Schmid"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Lisbon flight cancelled 9 days before, the new flight was the next day.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Stefan Schmid",
+    "iban": "DE35804880809509448367"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI am writing about booking Y997S3. My flight CVR171 from Vienna to Lisbon on 2026-12-05 was cancelled, and I was told only 9 days before departure. The replacement flight they gave me was the following day, which meant a lost day of my trip in Lisbon and a hotel night I had already paid for.\n\nI did not ask for any of this and nobody offered anything beyond a new seat. I think I am owed compensation for the cancellation under the EU rules. Please tell me what you need from me to process it.\n\nStefan Schmid is the name on the booking.\n\nRegards,\nStefan"
+}

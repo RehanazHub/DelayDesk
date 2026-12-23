@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10511",
+  "received_utc": "2026-11-06T04:06:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "GA5DJC",
+  "flight_number": "CVR 343",
+  "flight_date": "2026-11-01",
+  "route": "VIE-LHR",
+  "passengers": [
+    {
+      "first_name": "Megan",
+      "last_name": "Thompson"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "We were delayed by more than 3 hours on our London flight.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Megan Thompson",
+    "iban": "IE44AIBK31902281543084"
+  },
+  "agency": null,
+  "message": "Hi,\n\nBooking GA5DJC, CVR 343 from Vienna to London Heathrow on 2026-11-01.\n\nWe were delayed by more than 3 hours on this flight. It was a Sunday evening, I had work the next morning, and by the time I got through Heathrow and home it was the middle of the night. Nobody at the gate could give a straight answer about what was going on.\n\nI'm claiming the compensation I'm owed for the delay. I'd appreciate a reply that isn't a standard template.\n\nMegan\n"
+}

@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   NOVÁK/BENCE
+FROM   VIE     TO   PRG
+FLIGHT CVR 241     DATE 27OCT     BOARDING 0745Z
+SEAT   10B     GATE  B37     SEQ 150
+PNR    2R5UPR
+
+Gate closes 20 minutes before departure.

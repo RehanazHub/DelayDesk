@@ -1,0 +1,36 @@
+{
+  "claim_id": "CLM-26-10610",
+  "received_utc": "2026-11-05T11:57:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "QKUPK4",
+  "flight_number": "CVR 151",
+  "flight_date": "2026-11-02",
+  "route": "VIE-BCN",
+  "passengers": [
+    {
+      "first_name": "Carmen",
+      "last_name": "López"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "4.5 hours late to Barcelona, receipts attached.",
+  "expenses": [
+    {
+      "type": "meal",
+      "amount": 18.1,
+      "currency": "EUR",
+      "receipt": "CLM-26-10610_receipt_1_meal.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10610_receipt_1_meal.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Carmen López",
+    "iban": "ES0493820515271754624040"
+  },
+  "agency": null,
+  "message": "Hi,\n\nFlight CVR 151 to Barcelona (VIE to BCN) on 2026-11-02, booking reference QKUPK4. We were 4.5 hours late and I had to buy food and drinks at the airport during the wait. Receipts are attached. I am claiming the compensation for the delay and would also like the expenses refunded. Let me know if anything else is missing.\n\nCarmen\n"
+}

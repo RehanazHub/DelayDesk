@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   HUGHES/HANNAH
+FROM   LHR     TO   VIE
+FLIGHT CVR 342     DATE 16NOV     BOARDING 1030Z
+SEAT   28A     GATE  C3     SEQ 143
+PNR    HTWRPP
+
+Gate closes 20 minutes before departure.

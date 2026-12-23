@@ -1,0 +1,32 @@
+{
+  "claim_id": "CLM-26-10571",
+  "received_utc": "2026-11-23T07:27:00Z",
+  "channel": "agency_api",
+  "language": "en",
+  "booking_reference": "XZ9VML",
+  "flight_number": "CVR121",
+  "flight_date": "2026-11-14",
+  "route": "VIE-CDG",
+  "passengers": [
+    {
+      "first_name": "Julien",
+      "last_name": "Dubois"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Delayfix B.V.",
+    "iban": "DE53543772146601311422"
+  },
+  "agency": {
+    "name": "Delayfix B.V.",
+    "city": "Rotterdam",
+    "agency_case_ref": "DEL-118153",
+    "poa_attached": false
+  },
+  "message": "Corvia Airways\nCustomer Relations\n\nOur case reference: DEL-118153\n\nRe: Compensation claim under Regulation (EC) No 261/2004\nPassenger: Julien Dubois\nBooking reference: XZ9VML\nFlight: CVR121 on 2026-11-14, Vienna (VIE) to Paris (CDG)\n\nDear Sir or Madam,\n\nDelayfix B.V., Rotterdam, represents the above passenger. Our client has instructed us to pursue this claim.\n\nThe flight arrived very late. We hereby demand the compensation due under Regulation 261/2004. Payment should be made to our client account given in the form.\n\nPlease confirm receipt and respond within the applicable time limit.\n\nYours faithfully,\nCase Handler\nDelayfix B.V."
+}

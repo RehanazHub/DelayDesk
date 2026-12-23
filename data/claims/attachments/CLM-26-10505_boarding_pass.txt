@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   MARINO/GIULIA
+FROM   VIE     TO   TLV
+FLIGHT CVR 361     DATE 06NOV     BOARDING 0855Z
+SEAT   28E     GATE  D9     SEQ 111
+PNR    UWGEMB
+
+Gate closes 20 minutes before departure.

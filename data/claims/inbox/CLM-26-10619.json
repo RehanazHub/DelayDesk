@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10619",
+  "received_utc": "2026-11-11T03:52:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "8WDAFE",
+  "flight_number": "CVR292",
+  "flight_date": "2026-11-03",
+  "route": "LCA-VIE",
+  "passengers": [
+    {
+      "first_name": "Emily",
+      "last_name": "Bennett"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Larnaca flight 3 hours and 45 minutes late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10619_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Emily Bennett",
+    "iban": "IE28AIBK87752390807248"
+  },
+  "agency": null,
+  "message": "Dear Corvia Airways,\n\nFlight CVR292 from Larnaca to Vienna on 2026-11-03, booking 8WDAFE, was 3 hours and 45 minutes late. I stood in the terminal with a hungry, tired group around me and the only message we got was a short announcement about a new time.\n\nI would like to claim compensation for this delay. Could you let me know what is required and how long it will take?\n\nMany thanks,\nEmily"
+}

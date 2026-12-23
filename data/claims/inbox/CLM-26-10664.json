@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10664",
+  "received_utc": "2026-12-06T17:05:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "TYVV4A",
+  "flight_number": "CVR251",
+  "flight_date": "2026-11-28",
+  "route": "VIE-BUD",
+  "passengers": [
+    {
+      "first_name": "Bence",
+      "last_name": "Popescu"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Our Budapest flight was cancelled and moved. We want compensation.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Bence Popescu",
+    "iban": "CZ2602836884752382054861"
+  },
+  "agency": null,
+  "message": "Hi,\n\nI booked CVR251 to Budapest (VIE to BUD) for 2026-11-28, reference TYVV4A. The Budapest flight was cancelled and moved to another one, and it messed up my plans for the day. I want compensation for this. I would like to know how Corvia calculates it and when I can expect to hear back. Thank you in advance.\n\nBence\n"
+}

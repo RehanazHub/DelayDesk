@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10679",
+  "received_utc": "2026-11-24T09:11:00Z",
+  "channel": "web_form",
+  "language": "hi",
+  "booking_reference": "6BG2TR",
+  "flight_number": "CVR 402",
+  "flight_date": "2026-11-18",
+  "route": "DEL-VIE",
+  "passengers": [
+    {
+      "first_name": "Meera",
+      "last_name": "Khan"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Delhi se Vienna flight 5 ghante late thi. Please compensation dijiye.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SWIFT",
+    "account_holder": "Meera Khan",
+    "bank": "HDFC Bank Ltd",
+    "swift_bic": "HDFCINBBXXX",
+    "account_number": "03762524047046"
+  },
+  "agency": null,
+  "message": "Namaste Corvia team,\n\nMeri booking 6BG2TR hai, flight CVR 402, 2026-11-18 ko Delhi se Vienna. Flight 5 ghante late thi aur humein bas gate ke paas baithe rehna pada, koi proper update nahi mila. Itni lambi journey ke baad 5 ghante aur wait karna bahut thakane wala tha.\n\nPlease EU rules ke hisaab se jo compensation banta hai woh dijiye. Agar koi document chahiye to bata dena, main bhej dungi. Jaldi reply karenge to achha rahega.\n\nDhanyavaad,\nMeera"
+}

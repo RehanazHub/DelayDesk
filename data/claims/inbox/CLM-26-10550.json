@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10550",
+  "received_utc": "2026-11-17T20:10:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "M6NWG2",
+  "flight_number": "CVR162",
+  "flight_date": "2026-11-12",
+  "route": "MAD-DEL",
+  "passengers": [
+    {
+      "first_name": "Pablo",
+      "last_name": "López"
+    }
+  ],
+  "issue_type": "missed_connection",
+  "stated_issue": "Madrid to Delhi via Vienna. First flight late, missed the Delhi flight, arrived 24 hours late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Pablo López",
+    "iban": "ES8464683915234702660083"
+  },
+  "agency": null,
+  "message": "Dear Corvia,\n\nI was travelling from Madrid to Delhi via Vienna, booking reference M6NWG2. The first flight, CVR162 from MAD to VIE on 2026-11-12, was late, so I missed the Delhi flight and ended up arriving 24 hours late at my final destination. I lost a whole day of my trip and had to sort out everything on my own. I am asking for compensation for the whole journey, not only the first leg. Please advise how you want to proceed.\n\nPablo\n"
+}

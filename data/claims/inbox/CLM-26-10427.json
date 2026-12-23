@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10427",
+  "received_utc": "2026-12-10T11:54:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "N8W4KH",
+  "flight_number": "CVR 361",
+  "flight_date": "2026-12-02",
+  "route": "VIE-TLV",
+  "passengers": [
+    {
+      "first_name": "Liam",
+      "last_name": "Clarke"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Tel Aviv flight 3.5h late. Bank details below.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Liam Clarke",
+    "iban": "IE79AIBK56905336769100"
+  },
+  "agency": null,
+  "message": "Dear Customer Relations,\n\nFlight CVR 361, Vienna to Tel Aviv, 2026-12-02. Booking reference N8W4KH. The Tel Aviv flight was 3.5h late and I want to claim compensation for it. It made for a very long night and I was dead on my feet when we finally got in.\n\nMy bank details are below so you can pay straight into my account once approved. If you need anything else, send me an email and I will reply quickly.\n\nThanks,\nLiam"
+}

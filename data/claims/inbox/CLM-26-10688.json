@@ -1,0 +1,41 @@
+{
+  "claim_id": "CLM-26-10688",
+  "received_utc": "2026-11-04T02:16:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "DGL52T",
+  "flight_number": "CVR191",
+  "flight_date": "2026-10-31",
+  "route": "VIE-ATH",
+  "passengers": [
+    {
+      "first_name": "Liam",
+      "last_name": "Hughes"
+    },
+    {
+      "first_name": "James",
+      "last_name": "Hughes"
+    },
+    {
+      "first_name": "Emily",
+      "last_name": "Hughes"
+    },
+    {
+      "first_name": "Oliver",
+      "last_name": "Hughes"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Family of four, 3h50 late to Athens.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10688_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Liam Hughes",
+    "iban": "IE40AIBK07617268511911"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI'm writing about our half-term trip. Booking reference DGL52T, flight CVR191 from Vienna to Athens on 2026-10-31.\n\nThere were four of us: me (Liam Hughes), James Hughes, Emily Hughes and Oliver Hughes. We got to Athens 3h50 late. Spending most of the day stuck in an airport was not what we had planned for the first day of our holiday. We lost the evening we'd booked, and by the time we reached the hotel everyone was shattered.\n\nI'd like to claim the compensation we're owed under EU rules, for all four passengers please. Let me know if you need copies of the boarding passes or anything else from me.\n\nThanks,\nLiam\n"
+}

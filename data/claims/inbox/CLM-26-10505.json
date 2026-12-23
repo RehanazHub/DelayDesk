@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10505",
+  "received_utc": "2026-11-11T11:04:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "UWGEMB",
+  "flight_number": "CVR361",
+  "flight_date": "2026-11-06",
+  "route": "VIE-TLV",
+  "passengers": [
+    {
+      "first_name": "Giulia",
+      "last_name": "Marino"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "I used my miles for this ticket, Tel Aviv, nearly 4 hours late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10505_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Giulia Marino",
+    "iban": "IT9423959093672876222037748"
+  },
+  "agency": null,
+  "message": "Hello Corvia,\n\nI flew CVR361 from Vienna to Tel Aviv (VIE to TLV) on 2026-11-06, booking reference UWGEMB. We landed nearly 4 hours late. What makes it worse is that I paid for this ticket with my miles, so I gave up a lot of saved points for a trip that started badly. I am not sure if miles tickets are treated differently when it comes to compensation, and I would like a clear answer on that. If I am entitled to something, please tell me what you need from me.\n\nThank you,\nGiulia\n"
+}

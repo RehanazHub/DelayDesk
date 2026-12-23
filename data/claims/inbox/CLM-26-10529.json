@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10529",
+  "received_utc": "2026-11-09T02:47:00Z",
+  "channel": "email",
+  "language": "sv",
+  "booking_reference": "N2NAA7",
+  "flight_number": "CVR211",
+  "flight_date": "2026-11-05",
+  "route": "VIE-ARN",
+  "passengers": [
+    {
+      "first_name": "Mikael",
+      "last_name": "Lindqvist"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Flyget till Stockholm var 3,5 timmar försenat.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10529_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Mikael Lindqvist",
+    "iban": "SE8822618681485447024925"
+  },
+  "agency": null,
+  "message": "Hej,\n\nJag skriver angående flyg CVR211 från Wien till Stockholm (VIE till ARN) den 2026-11-05, bokningsreferens N2NAA7. Flyget till Stockholm var 3,5 timmar försenat och vi fick knappt någon information på plats. Jag vill ansöka om kompensation enligt EU:s regler. Kan ni höra av er och berätta vad ni behöver av mig och hur lång tid det brukar ta? Jag har boardingkortet kvar.\n\nVänliga hälsningar,\nMikael\n"
+}

@@ -1,0 +1,31 @@
+{
+  "claim_id": "CLM-26-10481",
+  "received_utc": "2026-10-20T22:04:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "B2BMT8",
+  "flight_number": "CVR 7402",
+  "flight_date": "2026-10-13",
+  "route": "VIE-DEL",
+  "passengers": [
+    {
+      "first_name": "Aisha",
+      "last_name": "Menon"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "CVR 7402 Vienna to Delhi, 4 hours late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10481_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SWIFT",
+    "account_holder": "Aisha Menon",
+    "bank": "HDFC Bank Ltd",
+    "swift_bic": "HDFCINBBXXX",
+    "account_number": "58663097111105"
+  },
+  "agency": null,
+  "message": "Hi Corvia,\n\nBooking B2BMT8, flight CVR 7402 from Vienna to Delhi on 2026-10-13. It was 4 hours late. I know the flight number looks odd, but that is what is on my ticket, so please check it on your side.\n\nI spent hours waiting around, tired and hungry, with only a vague announcement now and then. I would like to claim the compensation that applies for a delay of that length. Please let me know the next steps.\n\nAisha"
+}

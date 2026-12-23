@@ -1,0 +1,43 @@
+{
+  "claim_id": "CLM-26-10586",
+  "received_utc": "2026-11-20T23:10:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "6VA754",
+  "flight_number": "CVR172",
+  "flight_date": "2026-11-13",
+  "route": "LIS-VIE",
+  "passengers": [
+    {
+      "first_name": "Ryan",
+      "last_name": "Clarke"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Lisbon to Vienna cancelled at 10pm, no hotel offered, I paid myself.",
+  "expenses": [
+    {
+      "type": "hotel",
+      "amount": 210.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10586_receipt_1_hotel.txt"
+    },
+    {
+      "type": "taxi",
+      "amount": 38.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10586_receipt_2_taxi.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10586_receipt_1_hotel.txt",
+    "CLM-26-10586_receipt_2_taxi.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Ryan Clarke",
+    "iban": "IE47AIBK99701130008408"
+  },
+  "agency": null,
+  "message": "Hello,\n\nBooking 6VA754, flight CVR172 from Lisbon to Vienna on 2026-11-13. The flight was cancelled at 10pm. Nobody offered me a hotel, so I paid for one myself, and I also paid for a taxi. Both receipts are attached.\n\nIt was late at night, I was stuck in Lisbon and had to sort everything out on my own. I want my costs reimbursed and compensation for the cancellation. Please reply as soon as you can.\n\nRyan"
+}

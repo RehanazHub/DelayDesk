@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10589",
+  "received_utc": "2026-11-20T06:12:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "RHGE7G",
+  "flight_number": "CVR261",
+  "flight_date": "2026-11-10",
+  "route": "VIE-OTP",
+  "passengers": [
+    {
+      "first_name": "Tomasz",
+      "last_name": "Ivanov"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Bucharest flight cancelled 3 days before. I took a refund and went by bus. Do I still get compensation?",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10589_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Tomasz Ivanov",
+    "iban": "CZ4501913907187056819861"
+  },
+  "agency": null,
+  "message": "Good day,\n\nMy flight to Bucharest, CVR261 on 2026-11-10 (VIE to OTP), booking reference RHGE7G, was cancelled 3 days before. I took the refund and travelled by bus instead, which took ages. Now I am wondering whether I am still entitled to compensation as well, or if taking the refund ends that. I could not find a clear answer on your website. Could you please explain?\n\nTomasz\n"
+}

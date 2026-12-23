@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10553",
+  "received_utc": "2026-11-22T01:02:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "FA38KE",
+  "flight_number": "CVR 311",
+  "flight_date": "2026-11-19",
+  "route": "VIE-ZRH",
+  "passengers": [
+    {
+      "first_name": "Giulia",
+      "last_name": "Ricci"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Zurich flight cancelled 2 days before departure. You put us on a flight two hours EARLIER at 05:05, we had to get up at 3am!",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10553_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Giulia Ricci",
+    "iban": "IT7297402563533072177015262"
+  },
+  "agency": null,
+  "message": "Hello,\n\nBooking FA38KE, flight CVR 311 to Zurich (VIE to ZRH) on 2026-11-19. You cancelled our flight 2 days before departure and then put us on a flight two hours EARLIER, at 05:05. We had to get up at 3am! Nobody asked us if that worked for us. I think we are owed compensation for the cancellation and the mess it made of our plans. Please let me know how this is handled.\n\nGiulia\n"
+}

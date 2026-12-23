@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10472",
+  "received_utc": "2026-11-25T03:02:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "4FU777",
+  "flight_number": "CVR 411",
+  "flight_date": "2026-11-15",
+  "route": "VIE-BOM",
+  "passengers": [
+    {
+      "first_name": "Arjun",
+      "last_name": "Menon"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Mumbai flight cancelled the day before, we flew 2 days later.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SWIFT",
+    "account_holder": "Arjun Menon",
+    "bank": "HDFC Bank Ltd",
+    "swift_bic": "HDFCINBBXXX",
+    "account_number": "26187205562718"
+  },
+  "agency": null,
+  "message": "Hello Corvia,\n\nMy Mumbai flight, CVR 411 from Vienna on 2026-11-15, booking 4FU777, was cancelled the day before we were due to fly. We only got to Mumbai 2 days later, so I lost two days of a trip that was planned around family commitments. I had to rearrange everything at the last minute.\n\nI'm asking for the compensation I am owed for this cancellation, plus anything else the rules cover. Please confirm receipt and let me know the timeline.\n\nArjun"
+}

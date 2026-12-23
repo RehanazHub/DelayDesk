@@ -1,0 +1,50 @@
+{
+  "claim_id": "CLM-26-10490",
+  "received_utc": "2026-12-05T01:09:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "BS8TJB",
+  "flight_number": "CVR 181",
+  "flight_date": "2026-12-01",
+  "route": "VIE-FCO",
+  "passengers": [
+    {
+      "first_name": "Luca",
+      "last_name": "Greco"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Rome flight cancelled because of fog, I had to pay a hotel myself and fly the next morning. I want the 250 euro plus my costs.",
+  "expenses": [
+    {
+      "type": "hotel",
+      "amount": 128.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10490_receipt_1_hotel.txt"
+    },
+    {
+      "type": "meal",
+      "amount": 22.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10490_receipt_2_meal.txt"
+    },
+    {
+      "type": "taxi",
+      "amount": 35.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10490_receipt_3_taxi.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10490_receipt_1_hotel.txt",
+    "CLM-26-10490_receipt_2_meal.txt",
+    "CLM-26-10490_receipt_3_taxi.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Luca Greco",
+    "iban": "IT7027236615531632223322684"
+  },
+  "agency": null,
+  "message": "Hello,\n\nMy flight CVR 181 from Vienna to Rome on 2026-12-01 (booking BS8TJB) was cancelled because of fog, as they told us. I was left with no help at all, had to pay for a hotel myself, and only flew the next morning.\n\nI also paid for a meal and a taxi out of my own pocket, and all the receipts, hotel, meal and taxi, are attached. I want the 250 euro plus my costs back. Please confirm and let me know how soon I will be paid.\n\nLuca"
+}

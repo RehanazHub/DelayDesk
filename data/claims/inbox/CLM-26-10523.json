@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10523",
+  "received_utc": "2026-10-01T13:21:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "25RHXY",
+  "flight_number": "CVR 161",
+  "flight_date": "2026-09-18",
+  "route": "VIE-MAD",
+  "passengers": [
+    {
+      "first_name": "Javier",
+      "last_name": "Sánchez"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Madrid flight 4 hours late, nothing about strikes was told to us.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Javier Sánchez",
+    "iban": "ES6284734334696266574624"
+  },
+  "agency": null,
+  "message": "Dear Corvia,\n\nMy flight CVR 161 from Vienna to Madrid on 2026-09-18 (booking 25RHXY) landed 4 hours late. We sat at the gate with no real information, and what really bothers me is that nobody mentioned anything about strikes. Not at the desk, not in an app message, nothing. If there was a strike you should have said so, and if there was not then I would like to know the real reason.\n\nEither way four hours is a long time to lose, and I would like to know if I am entitled to compensation. Please reply with the next steps.\n\nThanks,\nJavier"
+}

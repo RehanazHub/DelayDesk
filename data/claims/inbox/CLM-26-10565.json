@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10565",
+  "received_utc": "2026-10-30T10:51:00Z",
+  "channel": "email",
+  "language": "es",
+  "booking_reference": "4BN6AK",
+  "flight_number": "CVR 161",
+  "flight_date": "2026-10-28",
+  "route": "VIE-MAD",
+  "passengers": [
+    {
+      "first_name": "Carlos",
+      "last_name": "López"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Vuelo a Madrid con más de 3 horas de retraso.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Carlos López",
+    "iban": "ES6956350517913508832429"
+  },
+  "agency": null,
+  "message": "Buenos días,\n\nLes escribo por mi reserva 4BN6AK, vuelo CVR 161 de Viena a Madrid el 2026-10-28. El vuelo a Madrid llegó con más de 3 horas de retraso y la verdad es que acabé agotado, porque nadie nos explicó casi nada en el aeropuerto.\n\nQuiero reclamar la compensación que me corresponda según la normativa europea. Por favor, díganme qué documentos necesitan y cuánto tiempo suelen tardar en responder.\n\nUn saludo,\nCarlos"
+}

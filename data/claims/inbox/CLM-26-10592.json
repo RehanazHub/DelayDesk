@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10592",
+  "received_utc": "2026-11-16T08:27:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "DAVS5Z",
+  "flight_number": "CVR301",
+  "flight_date": "2026-11-07",
+  "route": "VIE-TFS",
+  "passengers": [
+    {
+      "first_name": "James",
+      "last_name": "Murphy"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Tenerife flight arrived nearly 4 hours late. Tenerife is more than 3500 km, so I claim 600 euro.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "James Murphy",
+    "iban": "IE98AIBK62513433559384"
+  },
+  "agency": null,
+  "message": "Hello,\n\nMy flight CVR301 from Vienna to Tenerife on 2026-11-07, booking DAVS5Z, arrived nearly 4 hours late. Tenerife is more than 3500 km from Vienna, so by my reading of the rules I claim 600 euro.\n\nI spent a long time waiting at the gate with barely any updates, and I would like this dealt with properly. Please confirm the amount and when I can expect payment.\n\nJames"
+}

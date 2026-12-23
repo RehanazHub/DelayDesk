@@ -1,0 +1,36 @@
+{
+  "claim_id": "CLM-26-10496",
+  "received_utc": "2026-12-11T21:00:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "NYBJ2A",
+  "flight_number": "CVR 151",
+  "flight_date": "2026-12-08",
+  "route": "VIE-BCN",
+  "passengers": [
+    {
+      "first_name": "Lucía",
+      "last_name": "Romero"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Barcelona flight cancelled, I paid for a hotel near the airport.",
+  "expenses": [
+    {
+      "type": "hotel",
+      "amount": 140.0,
+      "currency": "EUR",
+      "receipt": "CLM-26-10496_receipt_1_hotel.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10496_receipt_1_hotel.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Lucía Romero",
+    "iban": "ES2607893149551026752770"
+  },
+  "agency": null,
+  "message": "Hello,\n\nMy flight CVR 151 from Vienna to Barcelona on 2026-12-08, booking reference NYBJ2A, was cancelled. I ended up paying for a hotel near the airport out of my own pocket, because nobody offered anything on the spot. I want compensation for the cancellation, and I also want the hotel costs back. I have the hotel invoice and can send it. Please tell me where to upload it.\n\nLucía\n"
+}

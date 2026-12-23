@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   BENNETT/OLIVER
+FROM   VIE     TO   DUB
+FLIGHT CVR 281     DATE 08OCT     BOARDING 0720Z
+SEAT   5A     GATE  F27     SEQ 018
+PNR    M8SGUF
+
+Gate closes 20 minutes before departure.

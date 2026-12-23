@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10484",
+  "received_utc": "2026-11-08T22:25:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "CAMNH3",
+  "flight_number": "CVR 121",
+  "flight_date": "2026-11-03",
+  "route": "VIE-CDG",
+  "passengers": [
+    {
+      "first_name": "Julien",
+      "last_name": "Laurent"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "We arrived in Paris almost 3.5 hours late. Nobody told us why.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Julien Laurent",
+    "iban": "FR4583119301956974993576345"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI would like to claim for flight CVR 121, Vienna to Paris, on 2026-11-03 (booking CAMNH3). We arrived in Paris almost 3.5 hours late. Nobody told us why, not at the gate, not on board, nothing. We just stood around watching the screen change.\n\nI think that is not acceptable and I would like to know the reason, and also what compensation I can claim. Please get back to me with details.\n\nJulien"
+}

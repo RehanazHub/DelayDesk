@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10628",
+  "received_utc": "2026-11-03T23:11:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "MMS5YG",
+  "flight_number": "CVR 222",
+  "flight_date": "2026-10-26",
+  "route": "HEL-VIE",
+  "passengers": [
+    {
+      "first_name": "Sofia",
+      "last_name": "Virtanen"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Helsinki to Vienna, nearly 4 hours late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Sofia Virtanen",
+    "iban": "SE0864480356017116926446"
+  },
+  "agency": null,
+  "message": "Dear Corvia Airways,\n\nI am writing about flight CVR 222 from Helsinki to Vienna on 2026-10-26, booking MMS5YG. We got in nearly 4 hours late. I had a connection to catch the same evening and ended up rushing through the terminal for nothing, so it was a pretty miserable day.\n\nPlease let me know whether I qualify for compensation and what you need from me. I would like a proper answer rather than a standard apology.\n\nBest regards,\nSofia"
+}

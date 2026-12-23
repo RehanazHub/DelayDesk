@@ -1,0 +1,12 @@
+[Scanned receipt: text recognised by OCR, layout approximate]
+
+AIRPORT TAXI 40100
+UID: ATU83517017
+Beleg Nr. 2028
+Date: 01.12.2026  Time: 07:35
+----------------------------------
+Taxi VIE to hotel           35.00
+----------------------------------
+TOTAL EUR                   35.00
+Licence W-1976-TX
+Paid cash

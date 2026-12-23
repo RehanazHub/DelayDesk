@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10649",
+  "received_utc": "2026-10-11T23:49:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "M8SGUF",
+  "flight_number": "CVR281",
+  "flight_date": "2026-10-08",
+  "route": "VIE-DUB",
+  "passengers": [
+    {
+      "first_name": "Oliver",
+      "last_name": "Bennett"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Dublin flight 3 hours late, we got in at around 3 hours 5 minutes past schedule.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10649_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Oliver Bennett",
+    "iban": "IE22AIBK43838327148442"
+  },
+  "agency": null,
+  "message": "Hi there,\n\nI'm writing about flight CVR281, Vienna to Dublin on 2026-10-08, booking ref M8SGUF. We got into Dublin around 3 hours 5 minutes past schedule, so about 3 hours late all told, and sure it ruined the evening. I'd like to put in a claim for compensation for the delay, if you could point me to what you need. I've the boarding pass saved on my phone. I'd be grateful if someone could come back to me in the next week or so, I'd rather not be chasing it.\n\nMany thanks,\nOliver\n"
+}

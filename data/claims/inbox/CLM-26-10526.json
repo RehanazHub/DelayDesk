@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10526",
+  "received_utc": "2026-11-19T13:08:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "ZKXQX2",
+  "flight_number": "CVR112",
+  "flight_date": "2026-11-17",
+  "route": "MUC-VIE",
+  "passengers": [
+    {
+      "first_name": "Charlotte",
+      "last_name": "Clarke"
+    }
+  ],
+  "issue_type": "missed_connection",
+  "stated_issue": "Munich to Athens via Vienna, missed my Athens flight because the Munich flight was late, had to buy a new ticket.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Charlotte Clarke",
+    "iban": "IE22AIBK01858795221907"
+  },
+  "agency": null,
+  "message": "Hi Corvia,\n\nMy booking is ZKXQX2. I flew CVR112 from Munich to Vienna on 2026-11-17, on my way to Athens. The Munich flight was late, so I missed my Athens flight and had to buy a new ticket myself, which was not cheap and ruined my plans for the day.\n\nI think the delay on your flight caused this, and I want to be compensated and also reimbursed for the new ticket. Please let me know what proof you need.\n\nCharlotte"
+}

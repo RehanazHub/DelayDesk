@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10454",
+  "received_utc": "2026-10-29T00:33:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "ZFHZGA",
+  "flight_number": "CVR101",
+  "flight_date": "2026-10-22",
+  "route": "VIE-FRA",
+  "passengers": [
+    {
+      "first_name": "Lukas",
+      "last_name": "Fischer"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Frankfurt flight was 3h20 late. I lost my booking confirmation.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Lukas Fischer",
+    "iban": "DE83754842543644074872"
+  },
+  "agency": null,
+  "message": "Hello,\n\nI am writing about my flight CVR101 from Vienna to Frankfurt (VIE to FRA) on 2026-10-22, booking reference ZFHZGA. The Frankfurt flight was 3h20 late, which made a long day even longer. On top of that I have managed to lose my booking confirmation, so I am working from memory and whatever is left in my inbox. I hope the reference is enough for you to find me. Please look up the flight and tell me whether I am entitled to compensation and what exactly you need from me. I would appreciate a straight answer without the usual run around.\n\nThanks,\nLukas\n"
+}

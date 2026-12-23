@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10541",
+  "received_utc": "2026-12-01T16:22:00Z",
+  "channel": "email",
+  "language": "it",
+  "booking_reference": "DEPEFJ",
+  "flight_number": "CVR183",
+  "flight_date": "2026-11-25",
+  "route": "VIE-MXP",
+  "passengers": [
+    {
+      "first_name": "Matteo",
+      "last_name": "Rossi"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Volo per Milano in ritardo di oltre 3 ore.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Matteo Rossi",
+    "iban": "IT5457259837568239183671779"
+  },
+  "agency": null,
+  "message": "Buongiorno,\n\nscrivo per il volo CVR183 del 2026-11-25 da Vienna a Milano Malpensa (VIE to MXP), codice di prenotazione DEPEFJ. Il volo per Milano è partito e arrivato in ritardo di oltre 3 ore e nessuno ha dato spiegazioni chiare ai passeggeri. Ho perso mezza giornata di lavoro e mi sembra giusto chiedere il risarcimento previsto dal regolamento europeo. Vi chiedo cortesemente di farmi sapere come procedere e quali documenti servono. Resto in attesa di una risposta.\n\nCordiali saluti,\nMatteo\n"
+}

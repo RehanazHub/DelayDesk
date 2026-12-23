@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10622",
+  "received_utc": "2026-12-03T21:04:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "XMZ2TJ",
+  "flight_number": "CVR 271",
+  "flight_date": "2026-11-24",
+  "route": "VIE-SOF",
+  "passengers": [
+    {
+      "first_name": "Bence",
+      "last_name": "Novák"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Delayed 3.5 hours to Sofia. The pilot said bad weather but it was sunny.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Bence Novák",
+    "iban": "CZ4317068183304179426104"
+  },
+  "agency": null,
+  "message": "Dear Corvia Airways,\n\nMy flight CVR 271 from Vienna to Sofia on 2026-11-24 (booking XMZ2TJ) was delayed 3.5 hours. The pilot announced it was because of bad weather, but it was sunny the entire time I was waiting. I find that hard to believe, so I would like to see what the actual reason was.\n\nWhatever the cause, I lost an afternoon and I want to know if I am due compensation. Please get back to me.\n\nBence"
+}

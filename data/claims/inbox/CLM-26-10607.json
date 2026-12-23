@@ -1,0 +1,41 @@
+{
+  "claim_id": "CLM-26-10607",
+  "received_utc": "2026-12-06T10:13:00Z",
+  "channel": "web_form",
+  "language": "hi",
+  "booking_reference": "ZE5DR7",
+  "flight_number": "CVR402",
+  "flight_date": "2026-12-03",
+  "route": "DEL-VIE",
+  "passengers": [
+    {
+      "first_name": "Ananya",
+      "last_name": "Reddy"
+    },
+    {
+      "first_name": "Aisha",
+      "last_name": "Reddy"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Delhi fog mein 9 ghante wait kiya. Khana khud kharida, receipt attached. Compensation chahiye 600 euro.",
+  "expenses": [
+    {
+      "type": "meal",
+      "amount": 1850.0,
+      "currency": "INR",
+      "receipt": "CLM-26-10607_receipt_1_meal.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10607_receipt_1_meal.txt",
+    "CLM-26-10607_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Ananya Reddy",
+    "iban": "AT815131781676012469"
+  },
+  "agency": null,
+  "message": "Hello Corvia,\n\nBooking ZE5DR7, flight CVR402 on 2026-12-03, Delhi se Vienna. Hum do log the, main aur meri behen Aisha Reddy, aur claim hum dono ke liye hai. Delhi mein fog tha aur humne airport par 9 ghante wait kiya, bahut thak gaye the.\n\nIs dauraan khana humne khud kharida, uski receipts attached hain. Humein 600 euro compensation chahiye. Please check karke batayein ki process kaise aage badhega.\n\nThank you,\nAnanya"
+}

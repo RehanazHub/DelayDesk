@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10568",
+  "received_utc": "2026-10-19T23:54:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "M5ABGE",
+  "flight_number": "CVR 252",
+  "flight_date": "2026-10-14",
+  "route": "BUD-VIE",
+  "passengers": [
+    {
+      "first_name": "Tomasz",
+      "last_name": "Ivanov"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Budapest to Vienna was 4 hours late. A 1 hour flight!",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Tomasz Ivanov",
+    "iban": "CZ8918024992841445483012"
+  },
+  "agency": null,
+  "message": "Hi, my booking reference is M5ABGE and the flight was CVR 252 from Budapest to Vienna on 2026-10-14. The flight was 4 hours late. Four hours! It is a 1 hour flight, I could have driven there faster and with fewer headaches. I want to claim the compensation for this delay. Please tell me what else you need from me, I have my boarding pass and can upload it.\n\nTomasz\n"
+}

@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10475",
+  "received_utc": "2026-10-16T11:05:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "D9W2RH",
+  "flight_number": "CVR 151",
+  "flight_date": "2026-10-09",
+  "route": "VIE-BCN",
+  "passengers": [
+    {
+      "first_name": "Diego",
+      "last_name": "Martínez"
+    }
+  ],
+  "issue_type": "denied_boarding",
+  "stated_issue": "I gave up my seat to Barcelona when asked and got a voucher. Now I also want the EU 250 euro.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10475_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Diego Martínez",
+    "iban": "ES2106973322048663704518"
+  },
+  "agency": null,
+  "message": "Hi Corvia,\n\nBooking D9W2RH, flight CVR 151 to Barcelona on 2026-10-09. When the gate asked for volunteers I gave up my seat and was handed a voucher. Fine, but I have since read that I could also claim 250 euro under EU rules on top of that, and I would like it. Is that right? If so, please explain what I need to send you. Not sure why nobody mentioned this at the desk.\n\nCheers,\nDiego\n"
+}

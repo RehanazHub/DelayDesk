@@ -1,0 +1,34 @@
+{
+  "claim_id": "CLM-26-10544",
+  "received_utc": "2026-11-25T10:12:00Z",
+  "channel": "agency_api",
+  "language": "en",
+  "booking_reference": "U9N6PV",
+  "flight_number": "CVR 431",
+  "flight_date": "2026-11-21",
+  "route": "VIE-DXB",
+  "passengers": [
+    {
+      "first_name": "Chloe",
+      "last_name": "Reid"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10544_power_of_attorney.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Paxright Claims GmbH",
+    "iban": "DE60591072738973087663"
+  },
+  "agency": {
+    "name": "Paxright Claims GmbH",
+    "city": "Berlin",
+    "agency_case_ref": "PAX-299950",
+    "poa_attached": true
+  },
+  "message": "Corvia Airways\nCustomer Relations\n\nOur reference: PAX-299950\n\nRe: Claim for compensation under Regulation (EC) No 261/2004\nPassenger: Chloe Reid\nBooking reference: U9N6PV\nFlight: CVR 431 on 2026-11-21, Vienna (VIE) to Dubai (DXB)\n\nDear Sir or Madam,\n\nPaxright Claims GmbH, Berlin, acts on behalf of the above passenger. The signed power of attorney is attached to this letter.\n\nOur client reports that the flight arrived very late. We therefore demand the compensation due under Regulation 261/2004. Please transfer the payment to our client account as given in the form.\n\nWe ask for your written response within the statutory period.\n\nYours faithfully,\nCase Handler\nPaxright Claims GmbH"
+}

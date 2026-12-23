@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10583",
+  "received_utc": "2026-12-10T18:35:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "DMX73V",
+  "flight_number": "CVR131",
+  "flight_date": "2026-12-01",
+  "route": "VIE-AMS",
+  "passengers": [
+    {
+      "first_name": "Sophie",
+      "last_name": "Schmid"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Our flight to Amsterdam left almost 5 hours late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Sophie Schmid",
+    "iban": "DE09451061819148473270"
+  },
+  "agency": null,
+  "message": "Dear Sir or Madam,\n\nOur flight to Amsterdam, CVR131 on 2026-12-01 (VIE to AMS), left almost 5 hours late. The booking reference is DMX73V. For a short hop like that, a delay of this size is simply unacceptable and we were not given any real explanation. Please treat this as a formal request for the compensation due under EU passenger rights rules, and tell me what steps come next.\n\nSincerely,\nSophie\n"
+}

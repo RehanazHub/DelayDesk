@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10595",
+  "received_utc": "2026-11-15T23:03:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "9EVJDF",
+  "flight_number": "CVR 432",
+  "flight_date": "2026-11-11",
+  "route": "DXB-VIE",
+  "passengers": [
+    {
+      "first_name": "Bence",
+      "last_name": "Popescu"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Dubai to Vienna, landed 4.5 hours late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Bence Popescu",
+    "iban": "CZ1593804641368733308375"
+  },
+  "agency": null,
+  "message": "Hello Corvia,\n\nBooking 9EVJDF, flight CVR 432 on 2026-11-11 from Dubai to Vienna (DXB to VIE). We landed 4.5 hours late and I had a meeting the next morning that I barely made. I would like to claim the compensation for the delay. Please confirm what you need from my side and give me a rough idea of how long the process takes.\n\nRegards,\nBence\n"
+}

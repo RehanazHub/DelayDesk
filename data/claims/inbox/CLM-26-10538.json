@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10538",
+  "received_utc": "2026-10-08T23:59:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "97839W",
+  "flight_number": "CVR 341",
+  "flight_date": "2026-10-07",
+  "route": "VIE-LHR",
+  "passengers": [
+    {
+      "first_name": "Michael",
+      "last_name": "Bennett"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "London flight on 7 October was 3h50 late.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10538_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Michael Bennett",
+    "iban": "IE44AIBK34036402476379"
+  },
+  "agency": null,
+  "message": "Dear Customer Relations,\n\nMy flight CVR 341 from Vienna to London on 7 October 2026 was 3h50 late. Booking reference is 97839W. I had a meeting to get to the next morning and arrived much later than planned, so I was running on very little sleep.\n\nI would like to understand whether I am entitled to compensation for this delay and, if so, how to claim it. Please reply by email.\n\nRegards,\nMichael"
+}

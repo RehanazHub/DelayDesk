@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10520",
+  "received_utc": "2026-11-18T20:44:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "QE4FL8",
+  "flight_number": "CVR 202",
+  "flight_date": "2026-11-09",
+  "route": "CPH-SOF",
+  "passengers": [
+    {
+      "first_name": "Erik",
+      "last_name": "Johansson"
+    }
+  ],
+  "issue_type": "missed_connection",
+  "stated_issue": "Copenhagen to Sofia via Vienna. The first flight was late, I missed the connection and only got to Sofia the next day.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10520_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Erik Johansson",
+    "iban": "SE1889149712513921200724"
+  },
+  "agency": null,
+  "message": "Dear Corvia team,\n\nMy booking reference is QE4FL8 and I was supposed to fly Copenhagen to Sofia via Vienna. The first leg, CVR 202 from CPH to VIE on 2026-11-09, was late, so I missed my connection in Vienna and only reached Sofia the following day. Nobody at the airport seemed to know what to do with me, I just queued and waited. I think this is a clear case for compensation and I would like to know how you want to handle it. Please confirm you received this and tell me the next step.\n\nRegards,\nErik\n"
+}

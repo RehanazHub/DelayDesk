@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10577",
+  "received_utc": "2026-10-20T20:47:00Z",
+  "channel": "email",
+  "language": "en",
+  "booking_reference": "XGHTLF",
+  "flight_number": "CVR 141",
+  "flight_date": "2026-10-12",
+  "route": "VIE-BRU",
+  "passengers": [
+    {
+      "first_name": "Manon",
+      "last_name": "Dubois"
+    }
+  ],
+  "issue_type": "cancellation",
+  "stated_issue": "Brussels flight cancelled at the airport. We were put on a later flight.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Manon Dubois",
+    "iban": "FR1033761467945540533472706"
+  },
+  "agency": null,
+  "message": "Dear Corvia,\n\nMy flight CVR 141 from Vienna to Brussels on 2026-10-12, booking XGHTLF, was cancelled when we were already at the airport. We were put on a later flight and told very little about why. It cost us a good part of the day and a meeting I had arranged in Brussels.\n\nI would like to know what compensation applies in this situation. Please advise me on how to proceed.\n\nManon"
+}

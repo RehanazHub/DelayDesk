@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   JOHANSSON/ERIK
+FROM   CPH     TO   VIE
+FLIGHT CVR 202     DATE 09NOV     BOARDING 0950Z
+SEAT   14C     GATE  D1     SEQ 038
+PNR    QE4FL8
+
+Gate closes 20 minutes before departure.

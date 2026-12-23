@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10448",
+  "received_utc": "2026-10-10T01:24:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "6V2CSN",
+  "flight_number": "CVR 452",
+  "flight_date": "2026-10-04",
+  "route": "JFK-VIE",
+  "passengers": [
+    {
+      "first_name": "Daniel",
+      "last_name": "Clarke"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "New York to Vienna 4.5 hours late.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Daniel Clarke",
+    "iban": "IE90AIBK36606262437638"
+  },
+  "agency": null,
+  "message": "Hello,\n\nNew York to Vienna, flight CVR 452 on 2026-10-04 (JFK to VIE), booking reference 6V2CSN. We landed 4.5 hours late. After a transatlantic flight that is a very long time to be sitting around, and I was wrecked the next day. I'd like to claim compensation for this. Please let me know what you need and how long it should take, because I have already spent too many evenings reading about my rights.\n\nDaniel\n"
+}

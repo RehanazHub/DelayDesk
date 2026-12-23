@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   DOYLE/DANIEL
+FROM   VIE     TO   ORD
+FLIGHT CVR 461     DATE 08NOV     BOARDING 1010Z
+SEAT   12F     GATE  D23     SEQ 155
+PNR    RPB6GX
+
+Gate closes 20 minutes before departure.

@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   KOWALSKI/ANDREI
+FROM   VIE     TO   FRA
+FLIGHT CVR 103     DATE 04NOV     BOARDING 1605Z
+SEAT   24F     GATE  C40     SEQ 050
+PNR    74TEC8
+
+Gate closes 20 minutes before departure.

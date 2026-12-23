@@ -1,0 +1,37 @@
+{
+  "claim_id": "CLM-26-10547",
+  "received_utc": "2026-11-12T06:15:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "RPB6GX",
+  "flight_number": "CVR461",
+  "flight_date": "2026-11-08",
+  "route": "VIE-ORD",
+  "passengers": [
+    {
+      "first_name": "Daniel",
+      "last_name": "Doyle"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "Chicago flight 5 hours late, lunch at the airport.",
+  "expenses": [
+    {
+      "type": "meal",
+      "amount": 31.5,
+      "currency": "EUR",
+      "receipt": "CLM-26-10547_receipt_1_meal.txt"
+    }
+  ],
+  "attachments": [
+    "CLM-26-10547_receipt_1_meal.txt",
+    "CLM-26-10547_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Daniel Doyle",
+    "iban": "IE59AIBK49156314778914"
+  },
+  "agency": null,
+  "message": "Hi,\n\nClaim for flight CVR461, Vienna to Chicago, on 2026-11-08, booking RPB6GX. The Chicago flight was 5 hours late. We were stuck at the airport and I had to buy lunch there myself, and the receipt is attached.\n\nFive hours is a long time to wait and I would like the compensation for the delay as well as the lunch refunded. Let me know if you need anything else.\n\nDaniel"
+}

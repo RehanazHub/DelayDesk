@@ -1,0 +1,11 @@
+[Scanned image: text recognised by OCR]
+
+CORVIA AIRWAYS        BOARDING PASS
+
+NAME   HORVÁTH/GEORGI
+FROM   VIE     TO   FRA
+FLIGHT CVR 101     DATE 30NOV     BOARDING 0530Z
+SEAT   27B     GATE  C6     SEQ 046
+PNR    8E4VSM
+
+Gate closes 20 minutes before departure.

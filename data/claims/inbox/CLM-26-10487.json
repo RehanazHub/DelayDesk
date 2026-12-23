@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10487",
+  "received_utc": "2026-11-01T14:26:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "SAQUAA",
+  "flight_number": "CVR 351",
+  "flight_date": "2026-10-26",
+  "route": "VIE-IST",
+  "passengers": [
+    {
+      "first_name": "Burak",
+      "last_name": "Kaya"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "IST flight 3h50 late. I never got anything.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Burak Kaya",
+    "iban": "DE45269453381174621775"
+  },
+  "agency": null,
+  "message": "Hi,\n\nI flew VIE to IST on CVR 351 on 2026-10-26, booking reference SAQUAA. The Istanbul flight was 3h50 late and I never got anything from the airline, not a voucher, not a snack, not even an apology message. I think that is not how it should work. I want to claim whatever I am entitled to. Please tell me the next step.\n\nBurak\n"
+}

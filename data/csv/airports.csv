@@ -1,0 +1,40 @@
+iata,icao,name,city,country,latitude,longitude,timezone
+VIE,LOWW,Vienna International Airport,Vienna,AT,48.1103,16.5697,Europe/Vienna
+FRA,EDDF,Frankfurt Main Airport,Frankfurt am Main,DE,50.0267,8.5584,Europe/Berlin
+MUC,EDDM,Munich Airport,Munich,DE,48.3538,11.7861,Europe/Berlin
+CDG,LFPG,Charles de Gaulle International Airport,Paris,FR,49.009,2.5541,Europe/Paris
+AMS,EHAM,Amsterdam Airport Schiphol,Amsterdam,NL,52.3086,4.7639,Europe/Amsterdam
+BRU,EBBR,Brussels Airport,Zaventem,BE,50.9014,4.4844,Europe/Brussels
+BCN,LEBL,Josep Tarradellas Barcelona-El Prat Airport,Barcelona,ES,41.2971,2.0785,Europe/Madrid
+MAD,LEMD,Adolfo Suárez Madrid–Barajas Airport,Madrid,ES,40.4934,-3.5722,Europe/Madrid
+LIS,LPPT,Lisbon Humberto Delgado Airport,Lisbon,PT,38.7813,-9.1359,Europe/Lisbon
+FCO,LIRF,Rome–Fiumicino Leonardo da Vinci International Airport,Rome,IT,41.8045,12.252,Europe/Rome
+MXP,LIMC,Milan Malpensa International Airport,Ferno,IT,45.6306,8.7281,Europe/Rome
+ATH,LGAV,Athens Eleftherios Venizelos International Airport,Spata-Artemida,GR,37.9364,23.9445,Europe/Athens
+CPH,EKCH,Copenhagen Kastrup Airport,Copenhagen,DK,55.6179,12.656,Europe/Copenhagen
+ARN,ESSA,Stockholm-Arlanda Airport,Stockholm,SE,59.6485,17.9288,Europe/Stockholm
+HEL,EFHK,Helsinki Vantaa Airport,Helsinki,FI,60.3184,24.9633,Europe/Helsinki
+WAW,EPWA,Warsaw Chopin Airport,Warsaw,PL,52.1657,20.9671,Europe/Warsaw
+PRG,LKPR,Václav Havel Airport Prague,Prague,CZ,50.1009,14.2599,Europe/Prague
+BUD,LHBP,Budapest Liszt Ferenc International Airport,Budapest,HU,47.4302,19.2624,Europe/Budapest
+OTP,LROP,Bucharest Henri Coandă International Airport,Otopeni,RO,44.5718,26.1033,Europe/Bucharest
+SOF,LBSF,Sofia Airport,Sofia,BG,42.6964,23.4177,Europe/Sofia
+DUB,EIDW,Dublin Airport,Dublin,IE,53.4287,-6.2621,Europe/Dublin
+LCA,LCLK,Larnaca International Airport,Larnaca,CY,34.8751,33.6249,Asia/Nicosia
+TFS,GCTS,Tenerife Sur Airport,Tenerife,ES,28.0445,-16.5725,Atlantic/Canary
+ZRH,LSZH,Zürich Airport,Zurich,CH,47.4581,8.5481,Europe/Zurich
+OSL,ENGM,Oslo Airport,Oslo,NO,60.1939,11.1004,Europe/Oslo
+KEF,BIKF,Keflavik International Airport,Reykjavík,IS,63.985,-22.6056,Atlantic/Reykjavik
+LHR,EGLL,London Heathrow Airport,London,GB,51.4707,-0.4599,Europe/London
+IST,LTFM,İstanbul Airport,Istanbul,TR,41.2749,28.7321,Europe/Istanbul
+TLV,LLBG,Ben Gurion International Airport,Tel Aviv,IL,32.0114,34.8867,Asia/Jerusalem
+CAI,HECA,Cairo International Airport,Cairo,EG,30.1115,31.3967,Africa/Cairo
+DXB,OMDB,Dubai International Airport,Dubai,AE,25.2498,55.371,Asia/Dubai
+DOH,OTHH,Hamad International Airport,Doha,QA,25.2731,51.6081,Asia/Qatar
+DEL,VIDP,Indira Gandhi International Airport,New Delhi,IN,28.5556,77.0952,Asia/Kolkata
+BOM,VABB,Chhatrapati Shivaji Maharaj International Airport,Mumbai,IN,19.0887,72.8679,Asia/Kolkata
+BLR,VOBL,Kempegowda International Airport Bengaluru,Bengaluru,IN,13.1979,77.7063,Asia/Kolkata
+JFK,KJFK,John F. Kennedy International Airport,New York,US,40.6394,-73.7793,America/New_York
+ORD,KORD,Chicago O'Hare International Airport,Chicago,US,41.9786,-87.9048,America/Chicago
+YYZ,CYYZ,Toronto Pearson International Airport,Toronto,CA,43.6759,-79.6294,America/Toronto
+SPU,LDSP,Split Saint Jerome Airport,Split,HR,43.5389,16.298,Europe/Zagreb

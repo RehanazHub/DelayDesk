@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-26-10640",
+  "received_utc": "2026-10-31T23:31:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "4A43V3",
+  "flight_number": "CVR 181",
+  "flight_date": "2026-10-23",
+  "route": "VIE-FCO",
+  "passengers": [
+    {
+      "first_name": "Chiara",
+      "last_name": "Rossi"
+    }
+  ],
+  "issue_type": "denied_boarding",
+  "stated_issue": "I was not allowed to board, they said the flight was full. I had a confirmed seat.",
+  "expenses": [],
+  "attachments": [
+    "CLM-26-10640_boarding_pass.txt"
+  ],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "Chiara Rossi",
+    "iban": "IT1025063655859692256851341"
+  },
+  "agency": null,
+  "message": "Hi,\n\nOn 2026-10-23 I was due to fly CVR 181 from Vienna to Rome (VIE to FCO), booking reference 4A43V3. I was not allowed to board. They said the flight was full, but I had a confirmed seat and had checked in. I stood there at the gate watching the others go on. I'm claiming denied boarding compensation. Please explain what you need from me and what happens next.\n\nChiara\n"
+}

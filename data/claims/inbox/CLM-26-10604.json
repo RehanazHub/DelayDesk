@@ -1,0 +1,27 @@
+{
+  "claim_id": "CLM-26-10604",
+  "received_utc": "2026-12-04T17:11:00Z",
+  "channel": "web_form",
+  "language": "en",
+  "booking_reference": "SKXM2H",
+  "flight_number": "CVR 281",
+  "flight_date": "2026-11-29",
+  "route": "VIE-DUB",
+  "passengers": [
+    {
+      "first_name": "James",
+      "last_name": "Walsh"
+    }
+  ],
+  "issue_type": "delay",
+  "stated_issue": "My flight to Dublin was 3.5 hours late, I want compensation.",
+  "expenses": [],
+  "attachments": [],
+  "payout": {
+    "method": "SEPA",
+    "account_holder": "James Walsh",
+    "iban": "IE16AIBK48660190611720"
+  },
+  "agency": null,
+  "message": "Hi,\n\nMy flight to Dublin was 3.5 hours late and I want compensation. Details: flight CVR 281, Vienna to Dublin, 2026-11-29, booking reference SKXM2H.\n\nI spent the delay in a crowded gate area with nothing to do and not much help from the staff. I'd like this handled properly, so please let me know what you need from me and when I can expect a decision.\n\nCheers,\nJames"
+}
