@@ -80,7 +80,16 @@ Then, for PAY or CARE_ONLY, call initiate_sepa_payout: COMPENSATION once per com
 CARE once for the claim. An ERROR means no money moved: do not work around it.
 For DENY or CARE_ONLY, call send_denial_letter with the recorded reason and the EU261 article it rests on: Article
 2(j) denied boarding reasons, 3(1) scope, 3(3) staff fare, 3(5) partner operated, 5(1)(c) cancellation notice or
-rerouting, 5(3) extraordinary circumstances, 7(1) delay and payments already made, 16 time limits."""
+rerouting, 5(3) extraordinary circumstances, 7(1) delay and payments already made, 16 time limits.
+"""
+
+
+def _recorded(claim_id: str) -> dict | None:
+    path = os.path.join(run_dir(), "decided", f"{claim_id}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def _signed_off(claim_id: str) -> dict | None:
@@ -102,20 +111,26 @@ def _matches(sign_off: dict, args: dict) -> bool:
 
 @tool(args_schema=Decision)
 def submit_decision(**decision) -> dict:
-    """Record the final decision for a claim. Call it exactly once per claim, after all checks.
+    """Record the final decision for a claim. A claim is decided once: a second call returns DUPLICATE_SKIPPED.
     A Claims Officer may have to sign off first (Claims Handbook section 8); you will be told if they edited it."""
     d = Decision(**decision)
     found = _claim_id(d.claim_id)
     if found is None:
-        return {"recorded": False, "error": f"No claim {d.claim_id} in the inbox"}
+        return {"recorded": False, "decision_id": None, "status": "ERROR", "error": f"No claim {d.claim_id} in the inbox"}
     d.claim_id = found
+    decision_id = f"DEC-{found}"
+    if _recorded(found):
+        return {"recorded": False, "decision_id": decision_id, "status": "DUPLICATE_SKIPPED", "error": None}
     sign_off = _signed_off(found)
     if sign_off and _matches(sign_off, d.model_dump()):
         d.officer_reviewed, d.officer_action = True, sign_off["decision"].lower()
+    record = {**d.model_dump(), "decision_id": decision_id,
+              "officer_note": (sign_off or {}).get("note") if d.officer_reviewed else None}
     os.makedirs(os.path.join(run_dir(), "decided"), exist_ok=True)
     with open(os.path.join(run_dir(), "decided", f"{d.claim_id}.json"), "w", encoding="utf-8") as fh:
-        json.dump(d.model_dump(), fh, ensure_ascii=False, indent=2)
-    return {"recorded": True, "claim_id": d.claim_id, "outcome": d.outcome}
+        json.dump(record, fh, ensure_ascii=False, indent=2)
+    return {"recorded": True, "claim_id": d.claim_id, "outcome": d.outcome, "decision_id": decision_id,
+            "status": "RECORDED", "error": None}
 
 
 def needs_officer(request) -> bool:
@@ -123,9 +138,9 @@ def needs_officer(request) -> bool:
     the officer has not already signed off these figures through request_human_approval."""
     args = request.tool_call["args"]
     claim_id = str(args.get("claim_id") or "")
-    if not officer_rules(claim_id, args):
-        return False
     found = _claim_id(claim_id)
+    if not officer_rules(claim_id, args) or (found and _recorded(found)):  # a repeat call records nothing
+        return False
     sign_off = _signed_off(found) if found else None
     return not (sign_off and _matches(sign_off, args))
 

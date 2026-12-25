@@ -1019,7 +1019,7 @@ def request_human_approval(claim_id: str, proposed_decision: dict, gate_reasons:
     path = approval_path(_claim_id(claim_id) or "unknown")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump({"decision": verdict, "signed": signed}, fh)
+        json.dump({"decision": verdict, "signed": signed, "note": str(reply.get("answer") or "")}, fh)
     return ApprovalResult(decision=verdict, edited_payload=edited, officer_note=str(reply.get("answer") or ""))
 
 
