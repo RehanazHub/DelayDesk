@@ -606,7 +606,7 @@ def check_cancellation_notice(pnr: str | None = None, flight_number: str | None 
                                   refund_taken=refunded, dep_early_min=early, arr_late_min=late, exempt_reason=reason,
                                   source_row=row, error=error)
 
-    pnr = (pnr or "").strip().upper()
+    pnr = _clean_pnr(pnr)
     fn = _clean_flight_no(flight_number)
     dates = _possible_dates((flight_date or "").strip())
     bad = [name for name, value in (("pnr", pnr), ("flight_number", fn)) if not value]
@@ -621,6 +621,8 @@ def check_cancellation_notice(pnr: str | None = None, flight_number: str | None 
     if bad:
         return result("ERROR", f"Please provide a valid {', '.join(bad)}")
     day = dates.pop()
+    if not any(r["flight_no"] == fn and r["dep_date"] == day for r in _csv_rows("segments", pnr)):
+        return result("ERROR", f"Booking {pnr} has no flight {fn} on {day}. Please check your flight details.")
 
     # Notifications name only the PNR, and schedule changes are not cancellation notices.
     notices = [r for r in _csv_rows("notifications", pnr) if r["template"].startswith("FLIGHT_CANCELLED")]

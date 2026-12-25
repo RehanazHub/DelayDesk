@@ -23,6 +23,7 @@ def booking(monkeypatch):
         rows = {
             "notifications": notices if notices is not None else
             [{"pnr": "ABC123", "sent_utc": (DEP - timedelta(days=days)).isoformat(), "template": "FLIGHT_CANCELLED_REBOOKED"}],
+            "segments": [{"flight_no": "CVR 1", "dep_date": "2026-12-20"}],
             "refunds": [{"pnr": "ABC123"}] if refunded else [],
             "reaccommodation": [{"reason": "CANCELLATION", "orig_flight": "CVR 1", "orig_date": "2026-12-20",
                                  "new_flight": "CVR 3", "new_date": "2026-12-20"}] if replaced else [],
@@ -137,3 +138,11 @@ def test_ambiguous_date_is_an_error(booking):
     booking()
     result = check(flight_date="03/09/2026")
     assert result["status"] == "ERROR" and "flight_date" in result["error"]
+
+
+@pytest.mark.parametrize("change", [{"flight_number": "CVR 9999"}, {"flight_date": "2026-12-21"}])
+def test_flight_not_on_the_booking_is_an_error(booking, change):
+    booking()
+    result = check(**change)
+    assert (result["status"], result["source_row"], result["exempt_reason"]) == ("ERROR", None, "NONE")
+    assert "has no flight" in result["error"]
