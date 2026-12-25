@@ -22,79 +22,88 @@ def world(tmp_path, monkeypatch):
         monkeypatch.setattr(module, "run_dir", lambda: str(tmp_path))
     (tmp_path / "decided").mkdir()
 
-    def claim(claim_id="C1", outcome="PAY", comp=500, pax=2, care=30, iban=IBAN):
+    def claim(claim_id="C1", outcome="PAY", comp=500, pax=2, care=30, iban=IBAN, payout=None, ids=None):
         (tmp_path / f"{claim_id}.json").write_text(json.dumps({
             "booking_reference": "ABC123", "flight_number": "CVR 1", "flight_date": "2026-12-01",
-            "passengers": ["Ann Ng", "Bob Ng"], "payout": {"method": "SEPA", "iban": iban}}))
+            "passengers": [{"first_name": "Ann", "last_name": "Ng"}, {"first_name": "Bob", "last_name": "Ng"}],
+            "payout": payout or {"method": "SEPA", "iban": iban}}))
         if outcome:
             (tmp_path / "decided" / f"{claim_id}.json").write_text(json.dumps(
                 {"outcome": outcome, "compensation_eur": comp, "passengers_compensated": pax, "care_eur": care}))
+        if ids is not None:
+            (tmp_path / "assessed").mkdir(exist_ok=True)
+            (tmp_path / "assessed" / f"{claim_id}.json").write_text(json.dumps({"passenger_ids": ids}))
 
     claim.rows = rows
     return claim
 
 
-def pay(claim_id="C1", passenger_id="1", payout_type="COMPENSATION", amount_eur=250, iban=IBAN, **more):
-    return tools.initiate_sepa_payout.invoke({"claim_id": claim_id, "passenger_id": passenger_id,
-                                              "payout_type": payout_type, "amount_eur": amount_eur, "iban": iban, **more})
+def pay(claim_id="C1"):
+    return tools.initiate_sepa_payout.invoke({"claim_id": claim_id})
 
 
-def test_pays_once_and_skips_the_retry(world):
+def ledger():
+    return [(p["passenger"], p["kind"], p["amount_eur"]) for p in services.list_payments()]
+
+
+def test_one_call_pays_everyone_and_care(world):
+    world()
+    result = pay()
+    assert result["status"] == "INITIATED"
+    assert [p["idempotency_key"] for p in result["payments"]] == ["C1:1:COMPENSATION", "C1:2:COMPENSATION", "C1:1:CARE"]
+    assert ledger() == [("1 Ann Ng", "COMPENSATION", 250), ("2 Bob Ng", "COMPENSATION", 250), ("1 Ann Ng", "CARE", 30)]
+
+
+def test_a_retry_pays_nothing_twice(world):
     world()
     first, again = pay(), pay()
-    assert (first["status"], first["idempotency_key"]) == ("INITIATED", "C1:1:COMPENSATION")
-    assert (again["status"], again["payment_ref"]) == ("DUPLICATE_SKIPPED", first["payment_ref"])
-    assert len(services.list_payments()) == 1
+    assert (again["status"], again["payments"]) == ("DUPLICATE_SKIPPED", first["payments"])
+    assert len(services.list_payments()) == 3
 
 
-def test_each_passenger_and_care_once(world):
-    world()
-    assert [pay()["status"], pay(passenger_id="2")["status"],
-            pay(payout_type="CARE", amount_eur=30)["status"]] == ["INITIATED"] * 3
-    assert pay(passenger_id="2", payout_type="CARE", amount_eur=30)["status"] == "ERROR"
-
-
-def test_no_more_payments_than_passengers_compensated(world):
-    world(comp=250, pax=1)
+def test_swift_account(world):
+    world(payout={"method": "SWIFT", "swift_bic": "HDFCINBBXXX", "account_number": "26187205562718"})
     assert pay()["status"] == "INITIATED"
-    assert pay(passenger_id="2")["status"] == "ERROR"
 
 
-@pytest.mark.parametrize("args", [
-    {"amount_eur": 500}, {"amount_eur": None}, {"passenger_id": "9"}, {"passenger_id": None},
-    {"payout_type": "EU261"}, {"claim_id": "C9"}, {"iban": "DE89370400440532013000"}, {"iban": None}])
-def test_refused(world, args):
-    world()
-    assert pay(**args)["status"] == "ERROR" and services.list_payments() == []
+def test_only_those_assessed_as_eligible(world):
+    world(comp=250, pax=1, care=0, ids=["2"])
+    assert pay()["status"] == "INITIATED"
+    assert ledger() == [("2 Bob Ng", "COMPENSATION", 250)]
 
 
-@pytest.mark.parametrize("claim", [{"outcome": None}, {"outcome": "DENY"}, {"outcome": "NEED_INFO"}, {"comp": 0}])
-def test_needs_a_payable_recorded_decision(world, claim):
+def test_unknown_who_qualifies_pays_nobody(world):
+    world(comp=250, pax=1)
+    assert pay()["status"] == "ERROR" and ledger() == []
+
+
+@pytest.mark.parametrize("claim", [{"outcome": None}, {"outcome": "DENY"}, {"outcome": "NEED_INFO"},
+                                   {"comp": 0, "care": 0}, {"iban": "AT000000000000000000"}])
+def test_nothing_payable(world, claim):
     world(**claim)
-    assert pay()["status"] == "ERROR" and services.list_payments() == []
+    assert pay()["status"] == "ERROR" and ledger() == []
 
 
-def test_bad_bank_details_are_refused(world):
-    world(iban="AT000000000000000000")
-    assert "IBAN" in pay(iban="AT000000000000000000")["error"]
+def test_unknown_claim(world):
+    assert pay("C9")["status"] == "ERROR"
 
 
 def test_same_passenger_is_not_paid_again_under_a_second_claim(world):
     world()
     world(claim_id="C2")
     assert pay()["status"] == "INITIATED"
-    assert "already paid" in pay(claim_id="C2")["error"]
-    assert pay(claim_id="C2", passenger_id="2")["status"] == "INITIATED"
+    assert "already paid" in pay("C2")["error"]
+    assert len(services.list_payments()) == 3
 
 
-def test_paid_by_finance_before(world):
+def test_paid_by_finance_before_pays_nobody(world):
     world()
     world.rows["compensation_payments"].append({"flight_no": "CVR 1", "flight_date": "2026-12-01", "type": "EU261_COMP",
-                                                "status": "SETTLED", "pax_first_name": "Ann", "pax_last_name": "Ng"})
-    assert "already paid" in pay()["error"]
+                                                "status": "SETTLED", "pax_first_name": "Bob", "pax_last_name": "Ng"})
+    assert "already paid" in pay()["error"] and ledger() == []
 
 
 def test_repeated_name_goes_to_a_person(world):
     world()
     world.rows["passengers"][1]["first_name"] = "Ann"
-    assert "check ID" in pay()["error"] and services.list_payments() == []
+    assert "check ID" in pay()["error"] and ledger() == []

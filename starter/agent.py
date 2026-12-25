@@ -43,7 +43,7 @@ For the one claim you are given:
    If the officer edits or rejects, the officer's version wins.
 4. submit_decision exactly once, with assess_claim's figures and its reasoning as evidence.
 5. Act on what you recorded. An ERROR from these tools means nothing was done: do not work around it.
-   PAY or CARE_ONLY: initiate_sepa_payout (COMPENSATION once per compensated passenger with their share, CARE once).
+   PAY or CARE_ONLY: initiate_sepa_payout with the claim ID only; one call pays everything.
    PAY: then send_approval_letter.
    DENY or CARE_ONLY: send_denial_letter with the reason and its EU261 article: 2(j) denied boarding reasons,
    3(1) scope, 3(3) staff fare, 3(5) partner operated, 5(1)(c) cancellation notice or rerouting, 5(3) extraordinary

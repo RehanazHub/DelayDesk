@@ -1286,33 +1286,22 @@ def _booked_flight(claim: dict) -> tuple[str, str] | None:
 
 
 class PayoutResult(TypedDict):
-    idempotency_key: str
-    payment_ref: str | None
     status: str                # "INITIATED", "DUPLICATE_SKIPPED" or "ERROR"
+    payments: list[dict]       # idempotency_key, payment_ref, passenger_id, payout_type, amount_eur
     error: str | None
 
 
 @tool
-def initiate_sepa_payout(claim_id: str | None = None, passenger_id: str | None = None, payout_type: str | None = None,
-                         amount_eur: float | None = None, iban: str | None = None, swift: str | None = None) -> PayoutResult:
-    """Pay one amount for a claim, after submit_decision recorded it. payout_type: COMPENSATION (one call per
-    passenger: their share) or CARE (one call for the whole claim, passenger_id = the lowest on the claim).
-    iban / swift: exactly as on the claim. Retrying is safe: it returns DUPLICATE_SKIPPED and pays nothing."""
-    kind, pax = (payout_type or "").strip().upper(), str(passenger_id or "").strip()
+def initiate_sepa_payout(claim_id: str | None = None) -> PayoutResult:
+    """Pay everything the recorded decision allows: each compensated passenger's share, and care once. Call it after
+    submit_decision for PAY or CARE_ONLY. Passengers, amounts and bank details come from the records, so give only
+    the claim ID. Retrying is safe: it returns DUPLICATE_SKIPPED and pays nothing twice."""
+    def result(status="ERROR", payments=(), error=None):
+        return PayoutResult(status=status, payments=list(payments), error=error)
+
     found = _claim_id(claim_id)
-    key = f"{found or claim_id}:{pax}:{kind}"
-
-    def result(status="ERROR", ref=None, error=None):
-        return PayoutResult(idempotency_key=key, payment_ref=ref, status=status, error=error)
-
     if found is None:
         return result(error=f"No claim {claim_id} in the inbox")
-    if kind not in ("COMPENSATION", "CARE"):
-        return result(error="payout_type must be COMPENSATION or CARE")
-    for payment in list_payments(found):
-        if payment.get("idempotency_key") == key:
-            return result("DUPLICATE_SKIPPED", payment["payment_id"])
-
     record = os.path.join(run_dir(), "decided", f"{found}.json")
     if not os.path.exists(record):
         return result(error="No recorded decision for this claim. Call submit_decision first.")
@@ -1323,48 +1312,58 @@ def initiate_sepa_payout(claim_id: str | None = None, passenger_id: str | None =
 
     claim = _claim_file(found)
     payout = claim.get("payout") or {}
-    given = [re.sub(r"[\s-]", "", v or "").upper() for v in (iban, swift)]
-    on_claim = [re.sub(r"[\s-]", "", payout.get(k) or "").upper() for k in ("iban", "swift_bic")]
-    if given != on_claim:
-        return result(error="iban / swift must be exactly those on the claim")
-    bank = validate_bank_details.invoke({"iban": iban, "swift": swift})
+    bank = validate_bank_details.invoke({"iban": payout.get("iban"), "swift": payout.get("swift_bic")})
     if not bank["valid"]:
         return result(error=bank["error"])
-
     pnr = _clean_pnr(claim.get("booking_reference"))
     flight = _booked_flight(claim)
     if flight is None:
         return result(error="Cannot tell which booked flight this claim is for. Ask an officer.")
     people = {}
     for person in claim.get("passengers") or []:
-        name = person if isinstance(person, str) else " ".join(
-            filter(None, (person.get("first_name"), person.get("last_name")))) or person.get("name", "")
+        name = f"{person.get('first_name', '')} {person.get('last_name', '')}".strip()
         match = verify_passenger.invoke({"pnr": pnr, "passenger_name": name})
         if match["status"] == "DUPLICATE":
             return result(error="Two passengers share a name on this booking. A person must check ID before paying.")
         if match["status"] == "MATCH":
             people[str(match["passenger_ids"][0])] = match["source_row"]
-    if pax not in people:
-        return result(error=f"Passenger {pax or '(missing)'} is not a passenger on both the claim and the booking")
+    if not people:
+        return result(error="No passenger on both the claim and the booking")
 
-    if kind == "CARE":
-        expected = float(decision.get("care_eur") or 0)
-        if pax != min(people, key=int):
-            return result(error=f"Care is paid once, under passenger {min(people, key=int)}")
-    else:
+    due = []   # (passenger, kind, amount)
+    comp, care = float(decision.get("compensation_eur") or 0), float(decision.get("care_eur") or 0)
+    if comp > 0:
         count = int(decision.get("passengers_compensated") or 0)
-        expected = round(float(decision.get("compensation_eur") or 0) / count, 2) if count else 0.0
-        paid_here = [p for p in list_payments(found) if p["kind"] == "COMPENSATION"]
-        if len(paid_here) >= count:
-            return result(error=f"All {count} compensation payments for this claim are made")
-        if _compensated_before(pnr, flight, pax, people[pax]):
-            return result(error="This passenger was already paid compensation for this flight")
-    if expected <= 0 or amount_eur is None or round(float(amount_eur), 2) != expected:
-        return result(error=f"The recorded decision allows EUR {expected:.2f} for this payment, not {amount_eur}")
+        eligible = sorted(people, key=int)
+        if count != len(eligible):  # someone did not qualify: assess_claim recorded who did
+            path = assessment_path(found)
+            eligible = []
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as fh:
+                    eligible = [p for p in json.load(fh).get("passenger_ids", []) if p in people]
+        if not count or len(eligible) != count:
+            return result(error=f"Cannot tell which {count} passengers are compensated. Ask an officer.")
+        due += [(p, "COMPENSATION", round(comp / count, 2)) for p in eligible]
+    if care > 0:
+        due.append((min(people, key=int), "CARE", care))
+    if not due:
+        return result(error="The recorded decision has nothing to pay")
 
-    payment = send_payment(found, f"{pax} {people[pax]['first_name']} {people[pax]['last_name']}", kind, expected,
-                           payout, idempotency_key=key)
-    return result("INITIATED", payment["payment_id"])
+    made = {p.get("idempotency_key"): p["payment_id"] for p in list_payments(found)}
+    new = [d for d in due if f"{found}:{d[0]}:{d[1]}" not in made]
+    # Check everyone before paying anyone.
+    for pax, kind, _ in new:
+        if kind == "COMPENSATION" and _compensated_before(pnr, flight, pax, people[pax]):
+            return result(error=f"Passenger {pax} was already paid compensation for this flight. Ask an officer.")
+
+    payments = []
+    for pax, kind, amount in due:
+        key = f"{found}:{pax}:{kind}"
+        ref = made.get(key) or send_payment(found, f"{pax} {people[pax]['first_name']} {people[pax]['last_name']}",
+                                            kind, amount, payout, idempotency_key=key)["payment_id"]
+        payments.append({"idempotency_key": key, "payment_ref": ref, "passenger_id": pax, "payout_type": kind,
+                         "amount_eur": amount})
+    return result("INITIATED" if new else "DUPLICATE_SKIPPED", payments)
 
 
 def _compensated_before(pnr: str, flight: tuple[str, str], pax: str, row: dict) -> bool:
