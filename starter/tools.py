@@ -13,7 +13,8 @@ import json
 import os
 import re
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timezone
+from typing import TypedDict
 
 from langchain.tools import tool
 
@@ -204,6 +205,59 @@ def verify_flight_info_matches_booking(pnr: str | None = None, flight_number: st
     return result("MISMATCH", "FLIGHT_INFO_MISMATCH", booked[0] if len(booked) == 1 else None, "Please check your flight details")
 
 
+class TimeLimitResult(TypedDict):
+    status: str              # "OK" or "ERROR"
+    within_limit: bool       # False on ERROR
+    reason_code: str         # "NONE" or "TIME_LIMIT_EXPIRED"
+    elapsed_days: int | None
+    error: str | None
+
+
+def _dates_in(text: str) -> set[str]:
+    """Like _possible_dates, but also reads a timestamp such as 2026-11-30T18:12:00Z and keeps its UTC date."""
+    if not re.match(r"\d{4}-\d{2}-\d{2}[T ]", text):
+        return _possible_dates(text)
+    try:
+        stamp = datetime.fromisoformat(text)
+    except ValueError:
+        return set()
+    return {(stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp).date().isoformat()}
+
+
+@tool
+def check_time_limit(flight_date: str | None = None, received_utc: str | None = None) -> TimeLimitResult:
+    """Was the claim filed within 3 years of the flight date? Both inputs are required.
+    Take received_utc from the claim; never use today's date. Pass dates exactly as written; do not reformat them.
+
+    status "OK" gives within_limit, reason_code and elapsed_days. status "ERROR" gives an error message;
+    if it says a date is ambiguous, ask which order was meant; never guess."""
+    def failed(message):
+        return TimeLimitResult(status="ERROR", within_limit=False, reason_code="NONE", elapsed_days=None, error=message)
+
+    values, problems = {}, []
+    for name, raw in (("flight_date", flight_date), ("received_utc", received_utc)):
+        typed = (raw or "").strip()
+        found = _dates_in(typed)
+        if not found:
+            problems.append(f"Missing or invalid: {name}")
+        elif len(found) > 1:
+            problems.append(f"{name} {typed} is ambiguous: is it MM DD YYYY or DD MM YYYY?")
+        else:
+            values[name] = date.fromisoformat(found.pop())
+    if problems:
+        return failed(". ".join(problems))
+    flown, received = values["flight_date"], values["received_utc"]
+    if received < flown:
+        return failed("Flight cannot be claimed before the end of the flight")
+    try:
+        last_day = flown.replace(year=flown.year + 3)
+    except ValueError:  # 29 February: the third year has none, so the limit ends on the 28th
+        last_day = date(flown.year + 3, 2, 28)
+    within = received <= last_day
+    return TimeLimitResult(status="OK", within_limit=within, reason_code="NONE" if within else "TIME_LIMIT_EXPIRED",
+                           elapsed_days=(received - flown).days, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -225,4 +279,5 @@ def verify_flight_info_matches_booking(pnr: str | None = None, flight_number: st
 
 
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
-         verify_flight_info_matches_booking]
+         verify_flight_info_matches_booking,
+         check_time_limit]
