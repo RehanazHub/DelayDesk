@@ -985,6 +985,10 @@ def officer_rules(claim_id: str, decision: dict) -> list[str]:
     return rules
 
 
+def assessment_path(claim_id: str) -> str:
+    return os.path.join(run_dir(), "assessed", f"{claim_id}.json")
+
+
 def approval_path(claim_id: str) -> str:
     return os.path.join(run_dir(), "approvals", f"{claim_id}.json")
 
@@ -1701,6 +1705,260 @@ def send_approval_letter(claim_id: str | None = None) -> LetterResult:
     return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
 
 
+class Assessment(TypedDict):
+    status: str                  # "OK", "ASK_OFFICER" or "ERROR"
+    outcome: str | None          # PAY, CARE_ONLY, DENY or NEED_INFO
+    reason: str | None
+    passengers_compensated: int
+    compensation_eur: float
+    care_eur: float
+    officer_rules: list[str]     # handbook section 8 rules that apply
+    reasoning: list[str]         # one line per check, in handbook order
+    question: str | None         # what to ask the officer
+
+
+class _Stop(Exception):
+    def __init__(self, status="OK", outcome=None, reason=None, question=None):
+        self.status, self.outcome, self.reason, self.question = status, outcome, reason, question
+
+
+def _ask(question: str):
+    raise _Stop("ASK_OFFICER", question=question)
+
+
+def _checked(result: dict, what: str) -> dict:
+    """A tool that could not check has decided nothing: the officer has to look."""
+    if result.get("status") == "ERROR":
+        _ask(f"{what} could not be checked: {result.get('error') or result.get('message')}")
+    return result
+
+
+def _minutes(later: str, earlier: str) -> int:
+    return int((_utc(later) - _utc(earlier)).total_seconds() // 60)
+
+
+@tool
+def assess_claim(claim_id: str | None = None, officer_comp_due: bool | None = None) -> Assessment:
+    """Decide a claim by the handbook: runs every check in order and stops at the first one that decides it.
+    Returns outcome, reason, amounts, the officer rules that apply and the reasoning. It pays and records nothing.
+    status ASK_OFFICER: put "question" to ask_officer. officer_comp_due: the officer's ruling on a delay of
+    exactly 180 minutes, then call this again."""
+    steps: list[str] = []
+    totals = {"passengers": 0, "comp": 0.0, "care": 0.0}
+    found = _claim_id(claim_id)
+    if found is None:
+        return Assessment(status="ERROR", outcome=None, reason=None, passengers_compensated=0, compensation_eur=0.0,
+                          care_eur=0.0, officer_rules=[], reasoning=[], question=f"No claim {claim_id} in the inbox")
+    try:
+        _assess(found, officer_comp_due, steps, totals)
+    except _Stop as stop:
+        rules = []
+        if stop.status == "OK":
+            rules = officer_rules(found, {"reason": stop.reason, "compensation_eur": totals["comp"],
+                                          "care_eur": totals["care"]})
+        path = assessment_path(found)
+        if stop.status == "OK":
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"outcome": stop.outcome, "reason": stop.reason, "passengers_compensated": totals["passengers"],
+                           "compensation_eur": totals["comp"], "care_eur": totals["care"],
+                           "passenger_ids": totals.get("ids", [])}, fh)
+        elif os.path.exists(path):
+            os.remove(path)
+        return Assessment(status=stop.status, outcome=stop.outcome, reason=stop.reason,
+                          passengers_compensated=totals["passengers"], compensation_eur=totals["comp"],
+                          care_eur=totals["care"], officer_rules=rules, reasoning=steps, question=stop.question)
+    raise AssertionError("every claim ends in a decision or a question")
+
+
+def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], totals: dict) -> None:
+    claim = _claim_file(claim_id)
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    names = [f"{p.get('first_name', '')} {p.get('last_name', '')}".strip() for p in claim.get("passengers") or []]
+
+    def stop(outcome, reason, line):
+        steps.append(f"{line} -> {outcome} {reason}")
+        raise _Stop(outcome=outcome, reason=reason)
+
+    segments = sorted(_csv_rows("segments", pnr), key=lambda s: int(s["seg_no"]))
+    claimed = _booked_flight(claim)
+    flight_date = claimed[1] if claimed else claim.get("flight_date")
+
+    # 1. time limit, 2. power of attorney
+    limit = _checked(check_time_limit.invoke({"flight_date": flight_date, "received_utc": claim.get("received_utc")}),
+                     "The time limit")
+    if not limit["within_limit"]:
+        stop("DENY", "TIME_LIMIT_EXPIRED", "Filed more than 3 years after the flight")
+    steps.append("Filed within 3 years")
+    if claim.get("agency"):
+        poa = _checked(check_poa.invoke({"claim_id": claim_id}), "The power of attorney")
+        if not poa["poa_valid"]:
+            stop("NEED_INFO", "MISSING_POA", poa.get("message") or "No valid power of attorney")
+        steps.append("Claims company with a valid power of attorney")
+
+    # 3. booking and passengers (only those named on both), 4. staff ticket
+    people, ticket = [], None
+    for name in names:
+        match = verify_passenger.invoke({"pnr": pnr, "passenger_name": name})
+        if match["status"] == "DUPLICATE":
+            _ask(f"Two passengers on booking {pnr} are called {name}. Please check ID.")
+        if match["status"] == "MATCH":
+            people.append(str(match["passenger_ids"][0]))
+            ticket = match["ticket_type"]
+        else:
+            steps.append(f"{name} is not on booking {pnr}: left out")
+    if not people or not segments:
+        stop("NEED_INFO", "BOOKING_NOT_FOUND", "Booking or passenger not found")
+    steps.append(f"Booking {pnr} found with {len(people)} of the claimed passengers")
+    if _checked(check_staff_ticket.invoke({"ticket_type": ticket}), "The ticket type")["is_staff_ticket"]:
+        stop("DENY", "STAFF_TICKET", "Staff or industry ticket")
+
+    if claimed is None:
+        _ask(f"Booking {pnr} has several flights and the claim names none of them. Which one is meant?")
+    fn, day = claimed
+    legs = [s for s in segments
+            if abs((date.fromisoformat(s["dep_date"]) - date.fromisoformat(day)).days) <= 1]
+    first, last = legs[0], legs[-1]
+    flights = {(s["flight_no"], s["dep_date"]): _flight(s["flight_no"], s["dep_date"]) for s in legs}
+    if any(f is None for f in flights.values()):
+        _ask("A booked flight is missing from the operations records.")
+    cancelled = [k for k, f in flights.items() if f["status"] == "CANCELLED"]
+    delayed = {k: _minutes(f["off_block_utc"], f["sched_dep_utc"]) for k, f in flights.items() if f["off_block_utc"]}
+    disrupted = cancelled[0] if cancelled else max(delayed, key=delayed.get) if delayed else claimed
+    record = flights[disrupted]
+    dep_delay = delayed.get(disrupted)
+
+    # 5. already paid
+    prior = _checked(check_prior_payouts.invoke({"pnr": pnr, "flight_number": fn, "flight_date": day}), "Earlier payments")
+
+    # 6. operated by us, and in scope
+    operated = _checked(verify_flight_operated.invoke(
+        {"flight_number": disrupted[0], "flight_date": disrupted[1], "received_utc": claim.get("received_utc")}), "The flight")
+    origin, destination = first["origin"], last["destination"]
+    measured = _checked(calculate_compensation.invoke(
+        {"origin": origin, "destination": destination, "passenger_count": len(people)}), "The distance")
+    distance = measured["distance_km"]
+    intra = _in_eu261_area(origin) and _in_eu261_area(destination)
+    band = 120 if distance <= 1500 else 180 if intra or distance <= 3500 else 240
+
+    def care(event):
+        result = _checked(calculate_care.invoke(
+            {"claim_id": claim_id, "event_type": event, "dep_delay_min": dep_delay, "distance_km": distance,
+             "intra_eu": intra, "flight_month": disrupted[1][:7], "already_paid_eur": prior["prior_care_paid_eur"]}), "Care")
+        totals["care"] = result["total_care_eur"]
+        if totals["care"]:
+            steps.append(f"Care from receipts: EUR {totals['care']:.2f}")
+
+    def refuse(reason, line, event=None):
+        """No compensation. With an event, care may still be owed."""
+        if event:
+            care(event)
+            _bank(claim, totals, stop)
+        stop("CARE_ONLY" if totals["care"] else "DENY", reason, line)
+
+    event = "CANCELLATION" if cancelled else "DELAY"
+    if prior["prior_eu261_status"] != "NONE":
+        refuse("ALREADY_PAID", "Compensation for this flight was already paid", event)
+    steps.append("Not paid before")
+    if operated["scope"] != "IN_SCOPE":
+        refuse(operated["scope"], f"Operated by {operated['operating_carrier']}, not by Corvia")
+    steps.append("Operated by Corvia")
+
+    # 7. on the flight, or turned away
+    denied = False
+    if not flights[(first["flight_no"], first["dep_date"])]["status"] == "CANCELLED":
+        statuses = {}
+        for pax in people:
+            boarding = check_boarding.invoke({"pnr": pnr, "passenger_id": pax, "flight_number": first["flight_no"],
+                                              "flight_date": first["dep_date"]})
+            if boarding["status"] != "FOUND":
+                _ask(f"The boarding record of passenger {pax} is unclear: {boarding.get('error') or 'no record'}")
+            statuses[pax] = boarding["boarding_status"]
+        refusals = {"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS",
+                    "NOT_PRESENTED": "NOT_PRESENTED", "NOT_ON_FLIGHT": "NOT_ON_FLIGHT"}
+        eligible = [p for p in people if statuses[p] not in refusals]
+        if not eligible:
+            refuse(refusals[statuses[people[0]]], f"Boarding record: {statuses[people[0]]}")
+        if len(eligible) < len(people):
+            steps.append(f"Left out, did not travel: passengers {', '.join(sorted(set(people) - set(eligible)))}")
+        kinds = {statuses[p] for p in eligible}
+        if len(kinds) > 1:
+            _ask("Some passengers boarded and others were denied boarding. How should the claim be decided?")
+        people, denied = eligible, kinds == {"INVOLUNTARY"}
+        steps.append("Denied boarding against their will" if denied else "Boarded")
+
+    # 8. the event
+    delay_min, rerouted, cause = None, False, {"ec_proven": False, "ec_reason": None}
+    if denied:
+        event, eligible_reason = "DENIED_BOARDING", "ELIGIBLE_DENIED_BOARDING"
+        new = next((r for r in _csv_rows("reaccommodation", pnr) if r["reason"] == "DENIED_BOARDING"), None)
+        replacement = new and _flight(new["new_flight"], new["new_date"])
+        if replacement and replacement["first_door_open_utc"]:
+            late = _minutes(replacement["first_door_open_utc"], flights[(last["flight_no"], last["dep_date"])]["sched_arr_utc"])
+            rerouted = late <= band
+    elif cancelled:
+        eligible_reason = "ELIGIBLE_CANCELLATION"
+        notice = _checked(check_cancellation_notice.invoke(
+            {"pnr": pnr, "flight_number": disrupted[0], "flight_date": disrupted[1],
+             "sched_dep_utc": record["sched_dep_utc"], "sched_arr_utc": record["sched_arr_utc"]}), "The cancellation notice")
+        if notice["status"] != "FOUND":
+            _ask("No cancellation notice is on record for this flight.")
+        steps.append(f"Cancelled, notice {notice['notice_days']} days before departure")
+        if notice["exempt_reason"] != "NONE":
+            refuse(notice["exempt_reason"], "The cancellation is exempt", event)
+        rerouted = notice["took_replacement"] and notice["arr_late_min"] is not None and notice["arr_late_min"] <= band
+    else:
+        eligible_reason = "ELIGIBLE_DELAY"
+        final = flights[(last["flight_no"], last["dep_date"])]
+        arrival = final["first_door_open_utc"]
+        new = next((r for r in _csv_rows("reaccommodation", pnr) if r["reason"] == "MISSED_CONNECTION"), None)
+        replacement = new and _flight(new["new_flight"], new["new_date"])
+        if replacement:
+            arrival = replacement["first_door_open_utc"]
+        measured_delay = _checked(calculate_flight_delay.invoke(
+            {"sched_arr_utc": final["sched_arr_utc"], "first_door_open_utc": arrival,
+             "is_single_pnr_connection": len(legs) > 1}), "The arrival delay")
+        delay_min = measured_delay["delay_min"]
+        steps.append(f"Arrived at {destination} {delay_min} minutes late (door open)")
+        if delay_min == 180 and officer_comp_due is None:
+            _ask("The arrival delay is exactly 180 minutes. Is compensation due?")
+        if delay_min < 180 or (delay_min == 180 and not officer_comp_due):
+            separate = claim.get("issue_type") == "missed_connection" and len(legs) == 1
+            refuse("SEPARATE_BOOKINGS" if separate else "DELAY_UNDER_3H",
+                   "The missed flight was booked separately" if separate else "Under 3 hours", event)
+
+    # 9. extraordinary circumstances
+    if not denied:
+        cause = _checked(check_occ_and_delay_codes.invoke(
+            {"flight_number": disrupted[0], "flight_date": disrupted[1]}), "The cause")
+        if cause["ec_proven"]:
+            refuse(cause["ec_reason"], "Extraordinary circumstances are proven by the records", event)
+        steps.append("No extraordinary circumstances proven")
+
+    # 10. amounts, 11. bank details
+    amount = _checked(calculate_compensation.invoke(
+        {"origin": origin, "destination": destination, "delay_min": delay_min, "reroute_art7_2_reduction": rerouted,
+         "passenger_count": len(people)}), "The amount")
+    totals.update(passengers=len(people), ids=people, comp=float(amount["total_comp_eur"]))
+    steps.append(f"{distance} km: EUR {amount['per_passenger_eur']} x {len(people)} passenger(s)")
+    care(event)
+    _bank(claim, totals, stop)
+    reason = cause["ec_reason"] or eligible_reason
+    if amount["reduction_applied"] and not cause["ec_reason"]:
+        reason = "REDUCED_50_REROUTE" if rerouted else "REDUCED_50_LONGHAUL_3_4H"
+    stop("PAY", reason, "Compensation is due")
+
+
+def _bank(claim: dict, totals: dict, stop) -> None:
+    """Nothing can be paid to bank details that fail their check."""
+    if not totals["comp"] and not totals["care"]:
+        return
+    payout = claim.get("payout") or {}
+    if not validate_bank_details.invoke({"iban": payout.get("iban"), "swift": payout.get("swift_bic")})["valid"]:
+        totals.update(passengers=0, comp=0.0, care=0.0)
+        stop("NEED_INFO", "INVALID_BANK_DETAILS", "The bank details fail their check")
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1730,4 +1988,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
          check_atfm, get_metar, check_occ_and_delay_codes,
-         initiate_sepa_payout, send_denial_letter, send_need_info_letter, send_approval_letter]
+         initiate_sepa_payout, send_denial_letter, send_need_info_letter, send_approval_letter, assess_claim]
