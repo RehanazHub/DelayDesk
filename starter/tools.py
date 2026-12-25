@@ -620,6 +620,63 @@ def check_cancellation_notice(pnr: str | None = None, flight_number: str | None 
                   reason=reason, row=first)
 
 
+class BoardingResult(TypedDict):
+    status: str                  # "FOUND", "NOT_FOUND" or "ERROR"
+    boarded: bool                # True only for "BOARDED"
+    boarding_status: str | None  # BOARDED, INVOLUNTARY, NOT_ON_FLIGHT, VOLUNTARY, DOCS or NOT_PRESENTED
+    source_row: dict | None      # the boarding.csv row
+    error: str | None
+
+
+def _boarding_status(row: dict) -> str | None:
+    """Claims Handbook sections 3.4 and 4.4. None means the record does not say which of the six applies."""
+    boarded, denied = row["boarded"], row["denied_boarding"]
+    if boarded == "Y" and denied == "NONE":
+        return "BOARDED"
+    if boarded != "N":
+        return None
+    if denied in ("INVOLUNTARY", "VOLUNTARY", "DOCS"):
+        return denied
+    if denied != "NONE":
+        return None
+    if not row["checked_in_utc"]:
+        return "NOT_ON_FLIGHT"
+    return "NOT_PRESENTED" if "gate closed" in row["note"].lower() else None
+
+
+@tool
+def check_boarding(pnr: str | None = None, passenger_id: str | None = None, flight_number: str | None = None,
+                   flight_date: str | None = None) -> BoardingResult:
+    """Did this passenger fly, and if not, why? For flights that operated. All four inputs are required;
+    passenger_id is the passenger number from verify_passenger.
+
+    status "ERROR" means the record cannot be read as any boarding status: do not guess, ask a Claims Officer."""
+    def result(status, boarding=None, row=None, error=None):
+        return BoardingResult(status=status, boarded=boarding == "BOARDED", boarding_status=boarding,
+                              source_row=row, error=error)
+
+    pnr = (pnr or "").strip().upper()
+    pax = (passenger_id or "").strip()
+    fn = _clean_flight_no(flight_number)
+    dates = _possible_dates((flight_date or "").strip())
+    bad = [name for name, value in (("pnr", pnr), ("passenger_id", pax), ("flight_number", fn)) if not value]
+    if len(dates) != 1:
+        bad.append("flight_date")
+    if bad:
+        return result("ERROR", error=f"Please provide a valid {', '.join(bad)}")
+    day = dates.pop()
+    row = next((r for r in _csv_rows("boarding", pnr)
+                if r["pax_no"] == pax and r["flight_no"] == fn and r["dep_date"] == day), None)
+    if row is None:
+        return result("NOT_FOUND", error="No boarding record found for this passenger and flight.")
+    boarding = _boarding_status(row)
+    if boarding is None:
+        note = f", note '{row['note']}'" if row["note"] else ""
+        return result("ERROR", row=row, error=f"Unrecognised boarding record: boarded '{row['boarded']}', "
+                                              f"denied_boarding '{row['denied_boarding']}'{note}")
+    return result("FOUND", boarding, row)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -643,4 +700,4 @@ def check_cancellation_notice(pnr: str | None = None, flight_number: str | None 
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
          verify_flight_info_matches_booking, check_time_limit,
          check_poa, check_staff_ticket,
-         check_prior_payouts, check_cancellation_notice]
+         check_prior_payouts, check_cancellation_notice, check_boarding]
