@@ -21,6 +21,8 @@ from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 from pydantic import BaseModel
 
+from corvia.services import list_payments
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
 INBOX = os.environ.get("DELAYDESK_INBOX", os.path.join(DATA, "claims", "inbox"))
@@ -475,6 +477,73 @@ def check_staff_ticket(ticket_type: str | None = None) -> StaffTicketResult:
     return StaffTicketResult(status="OK", is_staff_ticket=staff, reason_code="STAFF_TICKET" if staff else "NONE", error=None)
 
 
+class PriorPayoutResult(TypedDict):
+    status: str                   # "OK" or "ERROR" (ERROR: not checked, so do not pay)
+    prior_eu261_status: str       # "NONE", "SETTLED" or "PENDING"
+    prior_ticket_refund: bool     # a refund alone is not a compensation payment
+    prior_care_paid_eur: float    # care already paid; only the amount above this may still be paid
+    source_rows: list[dict]
+    error: str | None
+
+
+def _ledger_rows(pnr: str, flight: tuple[str, str]) -> list[dict]:
+    """Payments we made ourselves for this booking and flight. The ledger names only the claim, so read the claim."""
+    legs = {(r["flight_no"], r["dep_date"]) for r in _csv_rows("segments", pnr)}
+    found = []
+    for payment in list_payments():
+        path = os.path.join(INBOX, f"{os.path.basename(payment['claim_id'])}.json")
+        if not os.path.exists(path):
+            raise LookupError(f"Cannot tell which flight payment {payment['payment_id']} was for")
+        with open(path, encoding="utf-8") as fh:
+            claim = json.load(fh)
+        if (claim.get("booking_reference") or "").strip().upper() != pnr:
+            continue
+        claimed = {(_clean_flight_no(claim.get("flight_number")), d) for d in _possible_dates(claim.get("flight_date") or "")}
+        # On a two-flight booking, skip only when the claim clearly names the other flight.
+        if len(legs) > 1 and claimed & legs and flight not in claimed:
+            continue
+        found.append(payment)
+    return found
+
+
+@tool
+def check_prior_payouts(pnr: str | None = None, flight_number: str | None = None, flight_date: str | None = None) -> PriorPayoutResult:
+    """What was already paid for this booking and flight? All three inputs are required; take the flight from the booking.
+
+    prior_eu261_status other than "NONE" means compensation was already paid or is on its way: do not pay it again.
+    prior_care_paid_eur is care already paid. status "ERROR" means nothing was checked: do not pay."""
+    def result(status="OK", comp="NONE", refund=False, care=0.0, rows=(), error=None):
+        return PriorPayoutResult(status=status, prior_eu261_status=comp, prior_ticket_refund=refund,
+                                 prior_care_paid_eur=round(care, 2), source_rows=list(rows), error=error)
+
+    pnr = (pnr or "").strip().upper()
+    fn = _clean_flight_no(flight_number)
+    dates = _possible_dates((flight_date or "").strip())
+    bad = [name for name, value in (("pnr", pnr), ("flight_number", fn)) if not value]
+    if len(dates) != 1:
+        bad.append("flight_date")
+    if bad:
+        return result("ERROR", error=f"Missing, invalid or ambiguous: {', '.join(bad)}")
+    day = dates.pop()
+
+    paid = [r for r in _csv_rows("compensation_payments", pnr)
+            if r["flight_no"] == fn and r["flight_date"] == day
+            and r["type"] in ("EU261_COMP", "CARE") and r["status"] in ("SETTLED", "PENDING")]
+    try:
+        ours = _ledger_rows(pnr, (fn, day))
+    except LookupError as problem:
+        return result("ERROR", error=str(problem))
+    refunds = _csv_rows("refunds", pnr)  # refunds name no flight, so they count for every flight of the booking
+
+    statuses = {r["status"] for r in paid if r["type"] == "EU261_COMP"}
+    if any(r["kind"] == "COMPENSATION" for r in ours):
+        statuses.add("SETTLED")
+    comp = "SETTLED" if "SETTLED" in statuses else "PENDING" if statuses else "NONE"
+    care = sum(float(r["amount_eur"]) for r in paid if r["type"] == "CARE")
+    care += sum(float(r["amount_eur"]) for r in ours if r["kind"] == "CARE")
+    return result(comp=comp, refund=bool(refunds), care=care, rows=paid + ours + refunds)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -496,7 +565,6 @@ def check_staff_ticket(ticket_type: str | None = None) -> StaffTicketResult:
 
 
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
-         verify_flight_info_matches_booking,
-         check_time_limit,
-         check_poa,
-         check_staff_ticket]
+         verify_flight_info_matches_booking, check_time_limit,
+         check_poa, check_staff_ticket,
+         check_prior_payouts]
