@@ -677,6 +677,42 @@ def check_boarding(pnr: str | None = None, passenger_id: str | None = None, flig
     return result("FOUND", boarding, row)
 
 
+class DelayResult(TypedDict):
+    status: str              # "OK" or "ERROR"
+    delay_min: int | None
+    bucket: str | None       # "UNDER_180", "EXACTLY_180" or "OVER_180"
+    error: str | None
+
+
+@tool
+def calculate_flight_delay(sched_arr_utc: str | None = None, first_door_open_utc: str | None = None,
+                           is_single_pnr_connection: bool | None = None) -> DelayResult:
+    """Arrival delay: first door open minus scheduled arrival, in whole minutes. All three inputs are required.
+    Choose the timestamps first. Missed connection on ONE booking: use the final destination, with the arrival of the
+    flight the passenger actually took there. SEPARATE bookings: judge the first flight alone (SEPARATE_BOOKINGS).
+    is_single_pnr_connection records which case applies; it does not change the arithmetic.
+
+    bucket "EXACTLY_180" must go to a Claims Officer."""
+    def failed(message):
+        return DelayResult(status="ERROR", delay_min=None, bucket=None, error=message)
+
+    times, bad = {}, []
+    for name, raw in (("sched_arr_utc", sched_arr_utc), ("first_door_open_utc", first_door_open_utc)):
+        try:
+            if not re.match(r"\s*\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", raw or ""):  # a date alone has no arrival time
+                raise ValueError
+            times[name] = _utc(raw)
+        except ValueError:
+            bad.append(name)
+    if is_single_pnr_connection is None:
+        bad.append("is_single_pnr_connection")
+    if bad:
+        return failed(f"Please provide a valid {', '.join(bad)} (timestamps like 2026-12-01T10:30:00Z)")
+    delay = int((times["first_door_open_utc"] - times["sched_arr_utc"]).total_seconds() // 60)
+    bucket = "UNDER_180" if delay < 180 else "EXACTLY_180" if delay == 180 else "OVER_180"
+    return DelayResult(status="OK", delay_min=delay, bucket=bucket, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -700,4 +736,6 @@ def check_boarding(pnr: str | None = None, passenger_id: str | None = None, flig
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
          verify_flight_info_matches_booking, check_time_limit,
          check_poa, check_staff_ticket,
-         check_prior_payouts, check_cancellation_notice, check_boarding]
+         check_prior_payouts,
+         check_cancellation_notice,
+         check_boarding, calculate_flight_delay]
