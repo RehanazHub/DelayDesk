@@ -43,7 +43,7 @@ flowchart TD
     S9 -->|"No"| S10["10. Compensation<br/>EUR 250 / 400 / 600 by distance<br/>50% cut: long-haul 3 to 4h delay,<br/>or rerouted within 2h / 3h / 4h"]
     DB -->|"Skip the cause check"| S10
 
-    S10 --> CARE["Add care: meals, hotel, transport (receipts needed)<br/>Cancelled or involuntary denied boarding: always owed<br/>Delay: only if DEPARTURE was 2h / 3h / 4h late"]
+    S10 --> CARE["Add care: meals, hotel, transport (receipts needed)<br/>Cancelled or involuntary denied boarding: always owed<br/>Delay: only if DEPARTURE was 2h / 3h / 4h late<br/>SETTLED CARE already paid for this passenger and flight: no care"]
     Y1 --> CARE
     Y2 --> CARE
     Y3 --> CARE
@@ -102,7 +102,7 @@ flowchart TD
 10. **Delayed:** under 3 hours, no cash. Exactly 3 hours, a person decides.
 11. **Our fault?** No cash if an extraordinary cause is proven.
 12. **How much?** EUR 250, 400 or 600 by distance, sometimes half.
-13. **Care:** meals, hotel and transport can be owed even without cash compensation.
+13. **Care:** meals, hotel and transport can be owed even without cash compensation. No care if care was already paid for that passenger and flight.
 14. **Bank details:** they must be valid.
 15. **Human check:** needed when any of rules A1 to A4 applies.
 16. **Act:** pay once and send a letter, or send a refusal.
