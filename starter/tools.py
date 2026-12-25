@@ -98,30 +98,56 @@ def _same_person(typed: str, first: str, last: str) -> bool:
     return len(parts) == 2 and parts[1] == _clean_name(last) and parts[0][:3] == _clean_name(first)[:3]
 
 
+class PassengerResult(TypedDict):
+    status: str                              # "MATCH", "NOT_FOUND", "NAME_MISMATCH", "DUPLICATE" or "ERROR"
+    passenger_ids: list[str]                 # pax_no within the booking
+    flight_number: str | list[str] | None    # a list when the booking has more than one flight
+    flight_date: str | list[str] | None
+    ticket_type: str | None
+    source_row: dict | None                  # the passengers.csv row
+    error: str | None
+
+
+def _csv_rows(name: str, pnr: str) -> list[dict]:
+    with open(os.path.join(DATA, "csv", f"{name}.csv"), encoding="utf-8", newline="") as fh:
+        return [r for r in csv.DictReader(fh) if r["pnr"].upper() == pnr]
+
+
 @tool
-def verify_passenger(pnr: str | None = None, full_name: str | None = None) -> dict:
+def verify_passenger(pnr: str | None = None, passenger_name: str | None = None) -> PassengerResult:
     """Verify a passenger by booking reference (PNR) and full name ("First Last"). Both are required.
 
-    status "success" returns the matching passengers.csv row. "error", "Reject", "not_found" and "name_mismatch"
-    carry an "error" message; "Reject" for a repeated name means the claimant must call the call center."""
+    status "MATCH" returns the passenger id, booked flight(s), ticket type and passenger row. Any other status carries
+    an "error" message; "DUPLICATE" means the name fits more than one person and the claimant must call the call center."""
+    def failed(status, error):
+        return PassengerResult(status=status, passenger_ids=[], flight_number=None, flight_date=None,
+                               ticket_type=None, source_row=None, error=error)
+
     pnr = (pnr or "").strip().upper()
-    name = _clean_name(full_name or "")
+    name = _clean_name(passenger_name or "")
     if not pnr:
-        return {"status": "error", "error": "PNR is required and was not provided."}
+        return failed("ERROR", "PNR is required and was not provided.")
     if not name:
-        return {"status": "Reject", "error": "Name is required to check further"}
-    with open(os.path.join(DATA, "csv", "passengers.csv"), encoding="utf-8", newline="") as fh:
-        booking = [r for r in csv.DictReader(fh) if r["pnr"].upper() == pnr]
+        return failed("ERROR", "Name is required to check further")
+    booking = _csv_rows("passengers", pnr)
     if not booking:
-        return {"status": "not_found", "error": "No booking found for PNR."}
+        return failed("NOT_FOUND", "No booking found for PNR.")
     matches = [r for r in booking if _clean_name(f"{r['first_name']} {r['last_name']}") == name]
     if not matches:  # no exact full name: fall back to the three-letter rule
         matches = [r for r in booking if _same_person(name, r["first_name"], r["last_name"])]
     if not matches:
-        return {"status": "name_mismatch", "error": "PNR does not match the name provided. Please recheck the PNR."}
+        return failed("NAME_MISMATCH", "PNR does not match the name provided. Please recheck the PNR.")
     if len(matches) > 1:
-        return {"status": "Reject", "error": "Call call center for more assistance"}
-    return {"status": "success", **matches[0]}
+        return failed("DUPLICATE", "Call call center for more assistance")
+    flights = sorted(_csv_rows("segments", pnr), key=lambda r: int(r["seg_no"]))
+
+    def booked(column):
+        values = [r[column] for r in flights]
+        return values if len(values) > 1 else next(iter(values), None)
+
+    ticket = next((r["ticket_type"] for r in _csv_rows("bookings", pnr)), None)
+    return PassengerResult(status="MATCH", passenger_ids=[matches[0]["pax_no"]], flight_number=booked("flight_no"),
+                           flight_date=booked("dep_date"), ticket_type=ticket, source_row=matches[0], error=None)
 
 
 def _clean_flight_no(flight_no: str | None) -> str:
