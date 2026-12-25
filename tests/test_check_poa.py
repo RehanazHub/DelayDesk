@@ -40,6 +40,19 @@ def test_wrongly_named_file_asks_to_resend(tmp_path, monkeypatch):
         "GmbH, cover Chloe Reid, show booking reference U9N6PV, and be signed and dated.")}
 
 
+@pytest.mark.parametrize("content", [b"%PDF\xff\xfe", None])  # not text, or listed but not there
+def test_unreadable_file_asks_for_a_readable_copy(tmp_path, monkeypatch, content):
+    claim = {"agency": {"name": "X"}, "booking_reference": "B", "passengers": [], "attachments": ["power_of_attorney.pdf"]}
+    (tmp_path / "C1.json").write_text(json.dumps(claim))
+    if content:
+        (tmp_path / "power_of_attorney.pdf").write_bytes(content)
+    monkeypatch.setattr(tools, "INBOX", str(tmp_path))
+    monkeypatch.setattr(tools, "ATTACH", str(tmp_path))
+    result = check("C1")
+    assert (result["reason_code"], result["message"]) == (
+        "MISSING_POA", "We could not read the power of attorney. Please send a readable copy.")
+
+
 def test_direct_claim_needs_no_letter(tmp_path, monkeypatch):
     (tmp_path / "C1.json").write_text(json.dumps({"claim_id": "C1", "agency": None}))
     monkeypatch.setattr(tools, "INBOX", str(tmp_path))

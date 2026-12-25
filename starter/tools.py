@@ -419,8 +419,8 @@ def _poa_gaps(letter: PoaLetter, claim: dict) -> list[str]:
     agency = claim["agency"]["name"]
     if _clean_name(letter.agency_name or "") != _clean_name(agency):
         gaps.append(f"it must name {agency}")
-    booking = (claim.get("booking_reference") or "").strip().upper()
-    if not booking or (letter.booking_reference or "").strip().upper() != booking:
+    booking = _clean_pnr(claim.get("booking_reference"))
+    if not booking or _clean_pnr(letter.booking_reference) != booking:
         gaps.append(f"it must show booking reference {booking}")
     names = [_clean_name(n) for n in letter.passengers]
     for p in claim.get("passengers") or []:
@@ -444,14 +444,14 @@ def check_poa(claim_id: str) -> PoaResult:
     def failed(message):
         return PoaResult(status="ERROR", poa_valid=False, reason_code="NONE", message=message)
 
-    path = os.path.join(INBOX, f"{os.path.basename(claim_id.strip())}.json")
-    if not os.path.exists(path):
+    found_id = _claim_id(claim_id)
+    if found_id is None:
         return failed(f"No claim {claim_id} in the inbox")
-    with open(path, encoding="utf-8") as fh:
+    with open(os.path.join(INBOX, f"{found_id}.json"), encoding="utf-8") as fh:
         claim = json.load(fh)
     if not claim.get("agency"):
         return result()
-    gaps = None
+    gaps, unreadable = None, False
     for name in claim.get("attachments") or []:
         if not re.search(r"attorney|(?<![a-z])poa(?![a-z])", name.lower()):
             continue
@@ -459,6 +459,7 @@ def check_poa(claim_id: str) -> PoaResult:
             with open(os.path.join(ATTACH, os.path.basename(name)), encoding="utf-8") as fh:
                 text = fh.read()
         except (OSError, UnicodeDecodeError):
+            unreadable = True
             continue
         try:
             letter = _read_poa(text)
@@ -467,6 +468,8 @@ def check_poa(claim_id: str) -> PoaResult:
         gaps = _poa_gaps(letter, claim)
         if not gaps:
             return result()
+    if gaps is None and unreadable:  # named correctly, but we could not open it
+        return result("We could not read the power of attorney. Please send a readable copy.")
     if gaps is None and claim.get("attachments"):  # files were sent, but none is named as a power of attorney
         passengers = ", ".join(f"{p['first_name']} {p['last_name']}" for p in claim.get("passengers") or [])
         return result(f"Please resend the power of attorney with 'poa' or 'attorney' in the file name. It must name "
