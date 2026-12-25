@@ -252,6 +252,8 @@ def verify_flight_operated(flight_number: str | None = None, flight_date: str | 
 def _possible_dates(text: str) -> set[str]:
     """Every date (YYYY-MM-DD) the text could mean: none if unreadable, two if day and month could be swapped."""
     text = " ".join(text.replace(",", " ").split())
+    text = re.sub(r"\b(\d{1,2})(?:st|nd|rd|th)\b", r"\1", text, flags=re.IGNORECASE)  # 1st -> 1
+    text = re.sub(r"\bsept\b", "Sep", text, flags=re.IGNORECASE)
     if not re.search(r"\d{4}", text):
         text = re.sub(r"^(.+[-/. ].+[-/. ])(\d{2})$", r"\g<1>20\2", text)  # a two-digit year means 20xx
     attempts = []

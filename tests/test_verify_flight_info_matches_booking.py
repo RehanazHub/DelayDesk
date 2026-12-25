@@ -96,3 +96,12 @@ def test_segments_csv_not_modified():
     before = digest()
     verify(pnr="37NY2V", flight_number="CVR 292", flight_date="2026-09-03")
     assert digest() == before
+
+
+@pytest.mark.parametrize("flight_date", ["3rd Sep 2026", "Sep 3rd, 2026", "3 Sept 2026", "3RD SEPT 26"])
+def test_ordinals_and_sept(flight_date):
+    assert verify(pnr="37NY2V", flight_number="CVR 292", flight_date=flight_date) == expected("MATCH", row=ROW)
+
+
+def test_year_first_with_slashes_is_still_an_error():
+    assert verify(pnr="37NY2V", flight_number="CVR 292", flight_date="2026/09/03")["status"] == "ERROR"
