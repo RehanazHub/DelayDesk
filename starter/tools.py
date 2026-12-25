@@ -24,7 +24,7 @@ from langchain.tools import tool
 from langgraph.types import interrupt
 from pydantic import BaseModel
 
-from corvia.services import list_payments, run_dir, send_payment
+from corvia.services import list_payments, run_dir, send_letter, send_payment
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -1379,6 +1379,159 @@ def _compensated_before(pnr: str, flight: tuple[str, str], pax: str, row: dict) 
     return False
 
 
+# Refusal reasons in passenger language (handbook section 10): (English, German). Codes are never shown.
+_REFUSALS = {
+    "DELAY_UNDER_3H": ("The flight reached your final destination less than 3 hours after its scheduled arrival.",
+                       "Der Flug erreichte Ihr Endziel weniger als 3 Stunden nach der planmäßigen Ankunft."),
+    "CANCELLATION_NOTICE_14D": ("You were told about the cancellation at least 14 days before departure.",
+                                "Sie wurden mindestens 14 Tage vor dem Abflug über die Annullierung informiert."),
+    "REROUTE_WITHIN_LIMITS": ("The replacement flight offered to you stayed within the time limits set by the law.",
+                              "Der angebotene Ersatzflug lag innerhalb der gesetzlichen Zeitgrenzen."),
+    "VOLUNTARY_DENIED_BOARDING": ("You volunteered to give up your seat.", "Sie haben freiwillig auf Ihren Platz verzichtet."),
+    "DENIED_BOARDING_DOCUMENTS": ("Boarding was refused because the required travel documents were missing or not valid.",
+                                  "Die Beförderung wurde verweigert, weil die erforderlichen Reisedokumente fehlten oder ungültig waren."),
+    "NOT_PRESENTED": ("You reached the gate after it had closed.", "Sie sind erst nach Schließung des Gates erschienen."),
+    "NOT_ON_FLIGHT": ("Our records show that you did not check in for this flight.",
+                      "Nach unseren Unterlagen haben Sie für diesen Flug nicht eingecheckt."),
+    "STAFF_TICKET": ("The booking is a staff or industry ticket, which is not available to the public.",
+                     "Die Buchung ist ein Mitarbeiter- bzw. Branchenticket, das nicht öffentlich erhältlich ist."),
+    "NOT_IN_SCOPE": ("The flight was operated by a non-EU airline flying into the EU, so the regulation does not apply.",
+                     "Der Flug wurde von einer Nicht-EU-Fluggesellschaft in die EU durchgeführt; die Verordnung gilt daher nicht."),
+    "OPERATED_BY_PARTNER": ("The flight was operated by Tejaswi Airlines, which is responsible for compensation.",
+                            "Der Flug wurde von Tejaswi Airlines durchgeführt, die für die Ausgleichszahlung zuständig ist."),
+    "ALREADY_PAID": ("Compensation for this flight has already been paid.",
+                     "Für diesen Flug wurde bereits eine Ausgleichszahlung geleistet."),
+    "TIME_LIMIT_EXPIRED": ("The claim was filed more than 3 years after the flight.",
+                           "Der Anspruch wurde mehr als 3 Jahre nach dem Flug geltend gemacht."),
+    "SEPARATE_BOOKINGS": ("The missed flight was on a separate booking, so only the first flight counts.",
+                          "Der verpasste Anschlussflug war separat gebucht, daher zählt nur der erste Flug."),
+}
+_EXTRAORDINARY = {
+    "EXTRAORDINARY_WEATHER": ("adverse weather conditions", "widriger Wetterbedingungen"),
+    "EXTRAORDINARY_ATC": ("air traffic control restrictions", "Einschränkungen durch die Flugsicherung"),
+    "EXTRAORDINARY_SECURITY": ("a mandatory security measure", "einer behördlichen Sicherheitsmaßnahme"),
+    "EXTRAORDINARY_BIRD_STRIKE": ("a bird strike and the required safety inspection",
+                                  "eines Vogelschlags und der vorgeschriebenen Sicherheitsprüfung"),
+    "EXTRAORDINARY_KNOCK_ON": ("extraordinary circumstances on an earlier flight of the same aircraft",
+                               "außergewöhnlicher Umstände auf einem früheren Flug desselben Flugzeugs"),
+}
+PARTNER_EMAIL = "customer.relations@tejaswi-air.example"
+
+
+def _translate(subject: str, body: str, language: str) -> tuple[str, str]:
+    """For languages without fixed wording, the model translates the finished English letter."""
+    class Letter(BaseModel):
+        subject: str
+        body: str
+
+    name = os.environ.get("DELAYDESK_MODEL", "openai:gpt-4.1-mini")
+    prompt = (f"Translate this airline letter into the language with ISO code '{language}'. Keep every number (in "
+              "Western digits), date, amount, claim number, flight number, web address, email address and person's "
+              f"name exactly. Add and remove nothing.\n\nSubject: {subject}\n\n{body}")
+    letter = init_chat_model(name).with_structured_output(Letter).invoke(prompt)
+    return letter.subject, letter.body
+
+
+def _refusal_text(claim_id: str, claim: dict, decision: dict, flight: tuple[str, str], article: str, german: bool):
+    """The letter from templates T2, T3 and T5, in English or German."""
+    reason, care = decision["reason"], float(decision.get("care_eur") or 0)
+    person = (claim.get("passengers") or [{}])[0]
+    name = f"{person.get('first_name', '')} {person.get('last_name', '')}".strip()
+    i = 1 if german else 0
+    if reason in _EXTRAORDINARY:
+        why = (f"Der Flug war wegen {_EXTRAORDINARY[reason][1]} gestört. Dies ist ein außergewöhnlicher Umstand, der "
+               "auch mit allen zumutbaren Maßnahmen nicht vermeidbar war; eine Ausgleichszahlung steht daher nicht zu."
+               if german else
+               f"The flight was disrupted because of {_EXTRAORDINARY[reason][0]}. This is an extraordinary circumstance "
+               "that could not have been avoided even with all reasonable measures, so compensation is not due.")
+    else:
+        why = ("Leider können wir keine Ausgleichszahlung leisten. " if german else
+               "We are sorry, but we cannot pay compensation. ") + _REFUSALS[reason][i]
+    lines = [f"{'Guten Tag' if german else 'Dear'} {name},",
+             f"vielen Dank für Ihre Anfrage zum Flug {flight[0]} am {flight[1]}." if german else
+             f"Thank you for your claim about flight {flight[0]} on {flight[1]}.",
+             why,
+             f"Rechtsgrundlage: {article} der Verordnung (EG) Nr. 261/2004." if german else
+             f"Legal basis: {article} of Regulation (EC) No 261/2004."]
+    if care > 0:
+        lines.append(f"Wir erstatten Ihnen Betreuungskosten in Höhe von EUR {care:.2f}." if german else
+                     f"We will reimburse EUR {care:.2f} of your meal, accommodation and transport costs.")
+    elif reason in _EXTRAORDINARY:
+        lines.append("Ihr Anspruch auf Betreuungsleistungen bleibt bestehen. Falls Sie Mahlzeiten oder ein Hotel bezahlt "
+                     "haben, senden Sie uns bitte die Belege." if german else
+                     "Your right to care still applies. If you paid for meals or a hotel while you waited, please send "
+                     "us the receipts.")
+    if reason == "OPERATED_BY_PARTNER":
+        lines.append(f"Bitte richten Sie Ihren Anspruch an Tejaswi Airlines: {PARTNER_EMAIL}." if german else
+                     f"Please send your claim to Tejaswi Airlines: {PARTNER_EMAIL}.")
+    lines.append("Wenn Sie nicht einverstanden sind, können Sie sich an die apf (Agentur für Passagier- und "
+                 "Fahrgastrechte, www.apf.gv.at) wenden." if german else
+                 "If you disagree, you may contact the apf (Agentur für Passagier- und Fahrgastrechte, "
+                 "www.apf.gv.at), which handles complaints about Austrian airlines.")
+    lines.append("Mit freundlichen Grüßen\nPassenger Claims Unit, Corvia Airways" if german else
+                 "Kind regards,\nPassenger Claims Unit, Corvia Airways")
+    subject = f"Ihre Anfrage {claim_id}: unsere Entscheidung" if german else f"Your claim {claim_id}: our decision"
+    return subject, "\n\n".join(lines)
+
+
+class LetterResult(TypedDict):
+    letter_id: str | None
+    status: str              # "SENT" or "ERROR"
+    body: str
+    error: str | None
+
+
+@tool
+def send_denial_letter(claim_id: str | None = None, reason_code: str | None = None, article_ref: str | None = None,
+                       partner_claims_email: str | None = None) -> LetterResult:
+    """Send the refusal letter, after submit_decision recorded DENY or CARE_ONLY. reason_code: the recorded reason.
+    article_ref: the EU261 article, e.g. "Article 5(3)". The letter is written in the claim's language."""
+    def failed(message):
+        return LetterResult(letter_id=None, status="ERROR", body="", error=message)
+
+    found = _claim_id(claim_id)
+    reason, article = (reason_code or "").strip().upper(), (article_ref or "").strip()
+    if found is None:
+        return failed(f"No claim {claim_id} in the inbox")
+    if reason not in _REFUSALS and reason not in _EXTRAORDINARY:
+        return failed(f"'{reason}' is not a refusal reason. Use send_need_info_letter for NEED_INFO.")
+    if not article:
+        return failed("Please provide article_ref, for example Article 5(3)")
+    if partner_claims_email and partner_claims_email.strip() != PARTNER_EMAIL:
+        return failed(f"The partner's claims address is {PARTNER_EMAIL}")
+    record = os.path.join(run_dir(), "decided", f"{found}.json")
+    if not os.path.exists(record):
+        return failed("No recorded decision for this claim. Call submit_decision first.")
+    with open(record, encoding="utf-8") as fh:
+        decision = json.load(fh)
+    if decision.get("outcome") not in ("DENY", "CARE_ONLY") or decision.get("reason") != reason:
+        return failed(f"The recorded decision is {decision.get('outcome')} {decision.get('reason')}")
+
+    claim = _claim_file(found)
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None)
+    if to is None:
+        return failed("No contact address for this booking. Ask an officer.")
+    flight = _booked_flight(claim) or (claim.get("flight_number"), claim.get("flight_date"))
+    language = (claim.get("language") or "en").lower()
+    subject, body = _refusal_text(found, claim, decision, flight, article, german=language == "de")
+    if language not in ("en", "de"):
+        # Nothing with a number or address may be lost or changed in translation.
+        must_keep = [found, flight[0].split()[-1], "www.apf.gv.at", "261/2004", *re.findall(r"\d+(?:\.\d+)?", article)]
+        must_keep += [f"{float(decision['care_eur']):.2f}"] if float(decision.get("care_eur") or 0) > 0 else []
+        must_keep += [PARTNER_EMAIL] if reason == "OPERATED_BY_PARTNER" else []
+        try:
+            subject, body = _translate(subject, body, language)
+        except Exception as exc:
+            return failed(f"Could not translate the letter ({type(exc).__name__}). Nothing was sent.")
+        lost = [m for m in must_keep if m not in f"{subject}\n{body}".replace(",", ".")
+                and m not in f"{subject}\n{body}"]
+        if lost:
+            return failed(f"The translation lost {', '.join(lost)}. Nothing was sent.")
+    letter = send_letter(found, to, subject, body)
+    return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1408,4 +1561,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
          check_atfm, get_metar, check_occ_and_delay_codes,
-         initiate_sepa_payout]
+         initiate_sepa_payout, send_denial_letter]

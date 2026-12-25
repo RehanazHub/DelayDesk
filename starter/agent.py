@@ -77,7 +77,10 @@ information is available, that is not a ruling on the facts: decide from the rec
 Call submit_decision exactly once. The reason is the first check that decided the claim. Outcome is PAY
 (compensation, maybe with care), CARE_ONLY, DENY or NEED_INFO. A sign-off may pause you; follow the officer's edit.
 Then, for PAY or CARE_ONLY, call initiate_sepa_payout: COMPENSATION once per compensated passenger (their share),
-CARE once for the claim. An ERROR means no money moved: do not work around it."""
+CARE once for the claim. An ERROR means no money moved: do not work around it.
+For DENY or CARE_ONLY, call send_denial_letter with the recorded reason and the EU261 article it rests on: Article
+2(j) denied boarding reasons, 3(1) scope, 3(3) staff fare, 3(5) partner operated, 5(1)(c) cancellation notice or
+rerouting, 5(3) extraordinary circumstances, 7(1) delay and payments already made, 16 time limits."""
 
 
 def _signed_off(claim_id: str) -> dict | None:
