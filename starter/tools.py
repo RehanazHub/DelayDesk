@@ -65,7 +65,7 @@ def find_booking(pnr: str) -> dict:
     """Look up a booking (PNR) in reservations: booking row, passengers and flight segments.
     Returns {"found": false} when the booking reference does not exist."""
     con = _db("res")
-    b = con.execute("select * from bookings where pnr = ?", (pnr.strip().upper(),)).fetchone()
+    b = con.execute("select * from bookings where pnr = ?", (_clean_pnr(pnr),)).fetchone()
     if b is None:
         return {"found": False, "pnr": pnr}
     pax = [dict(r) for r in con.execute("select pax_no, first_name, last_name, ptc from passengers where pnr = ? order by pax_no", (b["pnr"],))]
