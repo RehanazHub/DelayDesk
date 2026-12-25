@@ -14,7 +14,7 @@ import os
 import re
 import sqlite3
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 from math import asin, cos, radians, sin, sqrt
 from typing import TypedDict
@@ -1023,6 +1023,77 @@ def request_human_approval(claim_id: str, proposed_decision: dict, gate_reasons:
     return ApprovalResult(decision=verdict, edited_payload=edited, officer_note=str(reply.get("answer") or ""))
 
 
+def _window(sched_dep_utc: str | None, actual_off_block_utc: str | None) -> tuple[datetime, datetime]:
+    """1 hour before scheduled departure to 1 hour after off-block. A cancelled flight never left: use the schedule."""
+    start = _utc(sched_dep_utc)
+    end = _utc(actual_off_block_utc) if (actual_off_block_utc or "").strip() else start
+    return start - timedelta(hours=1), end + timedelta(hours=1)
+
+
+def _utc(text: str | None) -> datetime:
+    moment = datetime.fromisoformat((text or "").strip().replace("Z", "+00:00"))
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def _flight(flight_number: str, day: str) -> dict | None:
+    with _db("ops") as con:
+        row = con.execute("select * from flights where flight_no = ? and dep_date_local = ?",
+                          (_clean_flight_no(flight_number), day)).fetchone()
+    return dict(row) if row else None
+
+
+def _icao(code: str) -> str | None:
+    """ICAO code of an airport given as "VIE" or "LOWW"."""
+    code = (code or "").strip().upper()
+    with _db("ops") as con:
+        row = con.execute("select icao from airports where iata = ? or icao = ?", (code, code)).fetchone()
+    return row[0] if row else None
+
+
+def _control_centres(origin: str, destination: str) -> list[str]:
+    """En-route centres the route crosses (data/docs/ops/route_airspace.md). Every Corvia route touches LOVV."""
+    centres = ["LOVV"]
+    with open(os.path.join(DATA, "docs", "ops", "route_airspace.md"), encoding="utf-8") as fh:
+        for line in fh:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 2 and {origin, destination} & set(re.findall(r"\b([A-Z]{3}) [A-Z]", cells[0])):
+                centres += re.findall(r"\b([A-Z]{4}) \(", cells[1])
+    return centres
+
+
+def _regulations(locations: list[str], window: tuple[datetime, datetime]) -> list[dict]:
+    with open(os.path.join(DATA, "external", "atfm_regulations.csv"), encoding="utf-8", newline="") as fh:
+        return [r for r in csv.DictReader(fh) if r["location"] in locations
+                and _utc(r["start_utc"]) <= window[1] and _utc(r["end_utc"]) >= window[0]]
+
+
+class AtfmResult(TypedDict):
+    status: str                 # "OK" or "ERROR"
+    has_atfm: bool
+    regulations: list[dict]
+    within_window: bool
+    error: str | None
+
+
+@tool
+def check_atfm(flight_number: str | None = None, flight_date: str | None = None, sched_dep_utc: str | None = None,
+               actual_off_block_utc: str | None = None) -> AtfmResult:
+    """Air traffic regulations at the flight's airports and en-route centres, from 1 hour before scheduled departure
+    to 1 hour after off-block (scheduled departure if it never left). reason_code W is weather; I, S, C are ATC."""
+    try:
+        dates = _possible_dates(flight_date or "")
+        flight = _flight(flight_number or "", dates.pop()) if len(dates) == 1 else None
+        if flight is None:
+            raise ValueError("no flight with that number and date")
+        window = _window(sched_dep_utc or flight["sched_dep_utc"], actual_off_block_utc)
+    except ValueError as exc:
+        return AtfmResult(status="ERROR", has_atfm=False, regulations=[], within_window=False,
+                          error=f"Please provide the flight number, date and times: {exc}")
+    places = [_icao(flight["origin"]), _icao(flight["destination"])]
+    rows = _regulations(places + _control_centres(flight["origin"], flight["destination"]), window)
+    return AtfmResult(status="OK", has_atfm=bool(rows), regulations=rows, within_window=bool(rows), error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1050,4 +1121,5 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_cancellation_notice,
          check_boarding, calculate_flight_delay,
          ask_officer,
-         calculate_compensation, calculate_care, validate_bank_details, request_human_approval]
+         calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
+         check_atfm]
