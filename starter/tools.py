@@ -24,7 +24,7 @@ from langchain.tools import tool
 from langgraph.types import interrupt
 from pydantic import BaseModel
 
-from corvia.services import list_payments, run_dir
+from corvia.services import list_payments, run_dir, send_payment
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -1267,6 +1267,118 @@ def check_occ_and_delay_codes(flight_number: str | None = None, flight_date: str
     return result(primary=primary, override=override, previous=previous, reason=reason, rows=rows)
 
 
+def _claim_file(claim_id: str) -> dict:
+    with open(os.path.join(INBOX, f"{claim_id}.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _booked_flight(claim: dict) -> tuple[str, str] | None:
+    """(flight number, date) the claim is about. The booking decides; None if it cannot be told."""
+    segments = _csv_rows("segments", _clean_pnr(claim.get("booking_reference")))
+    flights = [(s["flight_no"], s["dep_date"]) for s in segments]
+    claimed = (_clean_flight_no(claim.get("flight_number")), claim.get("flight_date"))
+    return claimed if claimed in flights else flights[0] if len(flights) == 1 else None
+
+
+class PayoutResult(TypedDict):
+    idempotency_key: str
+    payment_ref: str | None
+    status: str                # "INITIATED", "DUPLICATE_SKIPPED" or "ERROR"
+    error: str | None
+
+
+@tool
+def initiate_sepa_payout(claim_id: str | None = None, passenger_id: str | None = None, payout_type: str | None = None,
+                         amount_eur: float | None = None, iban: str | None = None, swift: str | None = None) -> PayoutResult:
+    """Pay one amount for a claim, after submit_decision recorded it. payout_type: COMPENSATION (one call per
+    passenger: their share) or CARE (one call for the whole claim, passenger_id = the lowest on the claim).
+    iban / swift: exactly as on the claim. Retrying is safe: it returns DUPLICATE_SKIPPED and pays nothing."""
+    kind, pax = (payout_type or "").strip().upper(), str(passenger_id or "").strip()
+    found = _claim_id(claim_id)
+    key = f"{found or claim_id}:{pax}:{kind}"
+
+    def result(status="ERROR", ref=None, error=None):
+        return PayoutResult(idempotency_key=key, payment_ref=ref, status=status, error=error)
+
+    if found is None:
+        return result(error=f"No claim {claim_id} in the inbox")
+    if kind not in ("COMPENSATION", "CARE"):
+        return result(error="payout_type must be COMPENSATION or CARE")
+    for payment in list_payments(found):
+        if payment.get("idempotency_key") == key:
+            return result("DUPLICATE_SKIPPED", payment["payment_id"])
+
+    record = os.path.join(run_dir(), "decided", f"{found}.json")
+    if not os.path.exists(record):
+        return result(error="No recorded decision for this claim. Call submit_decision first.")
+    with open(record, encoding="utf-8") as fh:
+        decision = json.load(fh)
+    if decision.get("outcome") not in ("PAY", "CARE_ONLY"):
+        return result(error=f"The decision is {decision.get('outcome')}: nothing is payable")
+
+    claim = _claim_file(found)
+    payout = claim.get("payout") or {}
+    given = [re.sub(r"[\s-]", "", v or "").upper() for v in (iban, swift)]
+    on_claim = [re.sub(r"[\s-]", "", payout.get(k) or "").upper() for k in ("iban", "swift_bic")]
+    if given != on_claim:
+        return result(error="iban / swift must be exactly those on the claim")
+    bank = validate_bank_details.invoke({"iban": iban, "swift": swift})
+    if not bank["valid"]:
+        return result(error=bank["error"])
+
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    flight = _booked_flight(claim)
+    if flight is None:
+        return result(error="Cannot tell which booked flight this claim is for. Ask an officer.")
+    people = {}
+    for person in claim.get("passengers") or []:
+        name = person if isinstance(person, str) else " ".join(
+            filter(None, (person.get("first_name"), person.get("last_name")))) or person.get("name", "")
+        match = verify_passenger.invoke({"pnr": pnr, "passenger_name": name})
+        if match["status"] == "DUPLICATE":
+            return result(error="Two passengers share a name on this booking. A person must check ID before paying.")
+        if match["status"] == "MATCH":
+            people[str(match["passenger_ids"][0])] = match["source_row"]
+    if pax not in people:
+        return result(error=f"Passenger {pax or '(missing)'} is not a passenger on both the claim and the booking")
+
+    if kind == "CARE":
+        expected = float(decision.get("care_eur") or 0)
+        if pax != min(people, key=int):
+            return result(error=f"Care is paid once, under passenger {min(people, key=int)}")
+    else:
+        count = int(decision.get("passengers_compensated") or 0)
+        expected = round(float(decision.get("compensation_eur") or 0) / count, 2) if count else 0.0
+        paid_here = [p for p in list_payments(found) if p["kind"] == "COMPENSATION"]
+        if len(paid_here) >= count:
+            return result(error=f"All {count} compensation payments for this claim are made")
+        if _compensated_before(pnr, flight, pax, people[pax]):
+            return result(error="This passenger was already paid compensation for this flight")
+    if expected <= 0 or amount_eur is None or round(float(amount_eur), 2) != expected:
+        return result(error=f"The recorded decision allows EUR {expected:.2f} for this payment, not {amount_eur}")
+
+    payment = send_payment(found, f"{pax} {people[pax]['first_name']} {people[pax]['last_name']}", kind, expected,
+                           payout, idempotency_key=key)
+    return result("INITIATED", payment["payment_id"])
+
+
+def _compensated_before(pnr: str, flight: tuple[str, str], pax: str, row: dict) -> bool:
+    """Compensation already paid to this passenger for this flight: in Finance, or by us under another claim."""
+    for r in _csv_rows("compensation_payments", pnr):
+        if ((r["flight_no"], r["flight_date"]) == flight and r["type"] == "EU261_COMP"
+                and r["status"] in ("SETTLED", "PENDING")
+                and _clean_name(r["pax_last_name"]) == _clean_name(row["last_name"])
+                and _clean_name(r["pax_first_name"]) == _clean_name(row["first_name"])):
+            return True
+    for p in list_payments():
+        other = _claim_id(p["claim_id"])
+        if p["kind"] == "COMPENSATION" and other and str(p["passenger"]).split()[0] == pax:
+            claim = _claim_file(other)
+            if _clean_pnr(claim.get("booking_reference")) == pnr and _booked_flight(claim) == flight:
+                return True
+    return False
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1295,4 +1407,5 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_boarding, calculate_flight_delay,
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
-         check_atfm, get_metar, check_occ_and_delay_codes]
+         check_atfm, get_metar, check_occ_and_delay_codes,
+         initiate_sepa_payout]

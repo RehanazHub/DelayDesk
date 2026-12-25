@@ -74,8 +74,10 @@ Check boarding only for flights that operated.
 
 Officer: use ask_officer only for the cases above, or when records disagree. If the officer says no further
 information is available, that is not a ruling on the facts: decide from the records.
-Finish by calling submit_decision exactly once. The reason is the first check that decided the claim. Outcome is PAY
-(compensation, maybe with care), CARE_ONLY, DENY or NEED_INFO. A sign-off may pause you; follow the officer's edit."""
+Call submit_decision exactly once. The reason is the first check that decided the claim. Outcome is PAY
+(compensation, maybe with care), CARE_ONLY, DENY or NEED_INFO. A sign-off may pause you; follow the officer's edit.
+Then, for PAY or CARE_ONLY, call initiate_sepa_payout: COMPENSATION once per compensated passenger (their share),
+CARE once for the claim. An ERROR means no money moved: do not work around it."""
 
 
 def _signed_off(claim_id: str) -> dict | None:
