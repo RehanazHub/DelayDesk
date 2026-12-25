@@ -44,3 +44,23 @@ def test_no_sign_off_no_note(run):
 
 def test_unknown_claim(run):
     assert submit(claim_id="C9")["status"] == "ERROR"
+
+
+def assessed(tmp, **changes):
+    path = tmp / "assessed"
+    path.mkdir(exist_ok=True)
+    (path / "C1.json").write_text(json.dumps({**{k: PAY[k] for k in PAY if k != "claim_id"}, "care_eur": 0, **changes}))
+
+
+@pytest.mark.parametrize("change", [{"reason": "REDUCED_50_REROUTE"}, {"compensation_eur": 250}, {"passengers_compensated": 2}])
+def test_cannot_depart_from_the_assessment(run, tmp_path, change):
+    assessed(tmp_path)
+    result = submit(**change)
+    assert result["status"] == "ERROR" and "ELIGIBLE_DELAY" in result["error"]
+    assert agent.needs_officer(SimpleNamespace(tool_call={"args": {**PAY, **change}})) is False
+    assert submit()["status"] == "RECORDED"
+
+
+def test_an_officer_edit_may_depart(run, tmp_path):
+    assessed(tmp_path)
+    assert submit(compensation_eur=250, officer_action="edit")["status"] == "RECORDED"
