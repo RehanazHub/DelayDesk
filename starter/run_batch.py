@@ -17,6 +17,7 @@ from langgraph.types import Command
 from corvia.services import run_dir
 from harness.officer_bot import OfficerBot
 from starter.agent import build_agent
+from starter.strict_officer_bot import StrictOfficerBot
 from starter.tools import INBOX
 
 
@@ -31,7 +32,8 @@ def decide(agent, bot: OfficerBot, claim_id: str) -> dict | None:
         else:  # several pauses at once: answer each one by its interrupt id
             resume = {it.id: bot.review(claim_id, it.value) for it in result.interrupts}
         if any(isinstance(it.value, dict) and "action_requests" in it.value for it in result.interrupts):
-            action = "approve"
+            answers = resume.get("decisions") or [d for r in resume.values() if isinstance(r, dict) for d in r.get("decisions", [])]
+            action = "reject" if any(a["type"] == "reject" for a in answers) else "approve"
         result = agent.invoke(Command(resume=resume), config, version="v2")
     path = os.path.join(run_dir(), "decided", f"{claim_id}.json")
     if not os.path.exists(path):
@@ -46,6 +48,8 @@ def decide(agent, bot: OfficerBot, claim_id: str) -> dict | None:
 def main(ids: list[str]):
     agent = build_agent()
     bot = OfficerBot()
+    if os.environ.get("DELAYDESK_OFFICER") == "strict":  # optional testing officer, see strict_officer_bot.py
+        bot = StrictOfficerBot()
     out = os.path.join(run_dir(), "decisions.jsonl")
     done = {json.loads(x)["claim_id"] for x in open(out)} if os.path.exists(out) else set()
     ids = ids or sorted(f[:-5] for f in os.listdir(INBOX) if f.endswith(".json"))
