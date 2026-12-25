@@ -1532,6 +1532,80 @@ def send_denial_letter(claim_id: str | None = None, reason_code: str | None = No
     return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
 
 
+# What we ask for (template T4): (English, German). Never names anyone.
+_NEEDED = {
+    "MISSING_POA": ("a power of attorney signed by every passenger you represent",
+                    "eine von allen vertretenen Fluggästen unterschriebene Vollmacht"),
+    "BOOKING_NOT_FOUND": ("your booking reference (6 characters) and the names exactly as on the booking",
+                          "Ihren Buchungscode (6 Zeichen) und die Namen genau wie in der Buchung"),
+    "INVALID_BANK_DETAILS": ("valid bank details; the ones you gave do not pass the bank check",
+                             "gültige Bankdaten; die angegebenen haben die Prüfung nicht bestanden"),
+}
+
+
+@tool
+def send_need_info_letter(claim_id: str | None = None, reason_code: str | None = None,
+                          prompt_message: str | None = None) -> LetterResult:
+    """Ask the claimant for what is missing, after submit_decision recorded NEED_INFO with this reason:
+    MISSING_POA, BOOKING_NOT_FOUND or INVALID_BANK_DETAILS. prompt_message: one extra English sentence on exactly
+    what is missing. Wrong flight details need no letter: the booking decides the flight."""
+    def failed(message):
+        return LetterResult(letter_id=None, status="ERROR", body="", error=message)
+
+    found = _claim_id(claim_id)
+    reason, extra = (reason_code or "").strip().upper(), (prompt_message or "").strip()
+    if found is None:
+        return failed(f"No claim {claim_id} in the inbox")
+    if reason not in _NEEDED:
+        return failed(f"Unknown reason_code '{reason}'. Use one of {', '.join(_NEEDED)}.")
+    record = os.path.join(run_dir(), "decided", f"{found}.json")
+    if not os.path.exists(record):
+        return failed("No recorded decision for this claim. Call submit_decision first.")
+    with open(record, encoding="utf-8") as fh:
+        decision = json.load(fh)
+    if (decision.get("outcome"), decision.get("reason")) != ("NEED_INFO", reason):
+        return failed(f"The recorded decision is {decision.get('outcome')} {decision.get('reason')}")
+
+    claim = _claim_file(found)
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    people = claim.get("passengers") or [{}]
+    on_claim = {_clean_name(p.get("last_name", "")) for p in people}
+    others = [p["last_name"] for p in _csv_rows("passengers", pnr) if _clean_name(p["last_name"]) not in on_claim]
+    if any(_clean_name(n) in _clean_name(extra) for n in others):
+        return failed("prompt_message must not name a passenger who is not on the claim")
+    # An unverified claimant must not reach the person who really holds the booking.
+    to = None
+    if reason != "BOOKING_NOT_FOUND":
+        to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None)
+    to = to or f"claimant of {found} (reply by {claim.get('channel') or 'the channel used'})"
+
+    language = (claim.get("language") or "en").lower()
+    german = language == "de" and not extra  # an extra sentence is English, so the whole letter gets translated
+    name = f"{people[0].get('first_name', '')} {people[0].get('last_name', '')}".strip()
+    need = _NEEDED[reason][1 if german else 0]
+    lines = [f"Guten Tag {name}," if german else f"Dear {name},",
+             f"um Ihre Anfrage zu entscheiden, benötigen wir: {need}." if german else
+             f"To decide your claim we need: {need}."]
+    lines += [extra] if extra else []
+    lines += ["Bitte antworten Sie auf diese E-Mail. Wir entscheiden innerhalb von 14 Tagen nach Eingang." if german else
+              "Please reply to this email. We will decide within 14 days of receiving it.",
+              "Mit freundlichen Grüßen\nPassenger Claims Unit, Corvia Airways" if german else
+              "Kind regards,\nPassenger Claims Unit, Corvia Airways"]
+    subject = (f"Ihre Anfrage {found}: wir benötigen noch eine Angabe" if german else
+               f"Your claim {found}: we need one more thing")
+    body = "\n\n".join(lines)
+    if language != "en" and not german:
+        try:
+            subject, body = _translate(subject, body, language)
+        except Exception as exc:
+            return failed(f"Could not translate the letter ({type(exc).__name__}). Nothing was sent.")
+        lost = [m for m in (found, "14") if m not in f"{subject}\n{body}"]
+        if lost:
+            return failed(f"The translation lost {', '.join(lost)}. Nothing was sent.")
+    letter = send_letter(found, to, subject, body)
+    return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1561,4 +1635,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
          check_atfm, get_metar, check_occ_and_delay_codes,
-         initiate_sepa_payout, send_denial_letter]
+         initiate_sepa_payout, send_denial_letter, send_need_info_letter]

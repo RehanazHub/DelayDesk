@@ -81,7 +81,8 @@ CARE once for the claim. An ERROR means no money moved: do not work around it.
 For DENY or CARE_ONLY, call send_denial_letter with the recorded reason and the EU261 article it rests on: Article
 2(j) denied boarding reasons, 3(1) scope, 3(3) staff fare, 3(5) partner operated, 5(1)(c) cancellation notice or
 rerouting, 5(3) extraordinary circumstances, 7(1) delay and payments already made, 16 time limits.
-"""
+For NEED_INFO, call send_need_info_letter with the recorded reason. A wrong flight number or date on the claim is
+never a reason to ask: use the booked flight."""
 
 
 def _recorded(claim_id: str) -> dict | None:
