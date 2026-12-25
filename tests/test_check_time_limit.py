@@ -55,3 +55,9 @@ def test_missing_or_unparseable(field, value):
 def test_ambiguous_date(field):
     args = {"flight_date": "2026-09-03", "received_utc": "2026-10-01", field: "03/09/2026"}
     assert "MM DD YYYY or DD MM YYYY" in failed(check(**args))
+
+
+@pytest.mark.parametrize("flight_date", ["26-12-01", "26-09-03"])
+def test_two_digit_year_first_is_ambiguous(flight_date):
+    message = failed(check(flight_date=flight_date, received_utc="2026-12-20"))
+    assert "ambiguous" in message

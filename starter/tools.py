@@ -271,6 +271,15 @@ def _possible_dates(text: str) -> set[str]:
     text = " ".join(text.replace(",", " ").split())
     text = re.sub(r"\b(\d{1,2})(?:st|nd|rd|th)\b", r"\1", text, flags=re.IGNORECASE)  # 1st -> 1
     text = re.sub(r"\bsept\b", "Sep", text, flags=re.IGNORECASE)
+    if m := re.fullmatch(r"(\d{2})-(\d{2})-(\d{2})", text):  # 26-12-01 could be day, month or year first
+        a, b, c = m.groups()
+        found = set()
+        for year, month, day in ((c, b, a), (c, a, b), (a, b, c)):
+            try:
+                found.add(date(int("20" + year), int(month), int(day)).isoformat())
+            except ValueError:
+                pass
+        return found
     if not re.search(r"\d{4}", text):
         text = re.sub(r"^(.+[-/. ].+[-/. ])(\d{2})$", r"\g<1>20\2", text)  # a two-digit year means 20xx
     attempts = []
