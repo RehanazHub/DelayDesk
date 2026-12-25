@@ -1606,6 +1606,100 @@ def send_need_info_letter(claim_id: str | None = None, reason_code: str | None =
     return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
 
 
+# What happened, for a paid claim (template T1): (English, German)
+_APPROVALS = {
+    "ELIGIBLE_DELAY": ("The flight reached your final destination 3 hours or more after its scheduled arrival.",
+                       "Der Flug erreichte Ihr Endziel 3 Stunden oder mehr nach der planmäßigen Ankunft."),
+    "ELIGIBLE_CANCELLATION": ("The flight was cancelled.", "Der Flug wurde annulliert."),
+    "ELIGIBLE_DENIED_BOARDING": ("You were denied boarding against your will.",
+                                 "Ihnen wurde gegen Ihren Willen die Beförderung verweigert."),
+    "REDUCED_50_LONGHAUL_3_4H": (
+        "The flight arrived between 3 and 4 hours late, so the compensation for this long distance is reduced by half.",
+        "Der Flug kam zwischen 3 und 4 Stunden verspätet an; bei dieser Langstrecke wird die Zahlung daher halbiert."),
+    "REDUCED_50_REROUTE": (
+        "The replacement flight arrived close enough to your original time that the compensation is reduced by half.",
+        "Der Ersatzflug kam so nah an der ursprünglichen Zeit an, dass die Ausgleichszahlung halbiert wird."),
+    "NOT_EXTRAORDINARY_TECHNICAL": ("The flight was disrupted, and the cause was not an extraordinary circumstance.",
+                                    "Der Flug war gestört, und die Ursache war kein außergewöhnlicher Umstand."),
+    "NOT_EXTRAORDINARY_OWN_STRIKE": ("The flight was disrupted by a strike of our own staff.",
+                                     "Der Flug war durch einen Streik unseres eigenen Personals gestört."),
+}
+
+
+@tool
+def send_approval_letter(claim_id: str | None = None) -> LetterResult:
+    """Tell the claimant the claim is approved (decision PAY), after all payments are made with initiate_sepa_payout.
+    Amounts come from the recorded decision; the letter is written in the claim's language."""
+    def failed(message):
+        return LetterResult(letter_id=None, status="ERROR", body="", error=message)
+
+    found = _claim_id(claim_id)
+    if found is None:
+        return failed(f"No claim {claim_id} in the inbox")
+    record = os.path.join(run_dir(), "decided", f"{found}.json")
+    if not os.path.exists(record):
+        return failed("No recorded decision for this claim. Call submit_decision first.")
+    with open(record, encoding="utf-8") as fh:
+        decision = json.load(fh)
+    reason = decision.get("reason")
+    if decision.get("outcome") != "PAY" or reason not in _APPROVALS:
+        return failed(f"The recorded decision is {decision.get('outcome')} {reason}: not an approval")
+
+    comp, care = float(decision.get("compensation_eur") or 0), float(decision.get("care_eur") or 0)
+    count = int(decision.get("passengers_compensated") or 0)
+    total = round(comp + care, 2)
+    paid = round(sum(float(p["amount_eur"]) for p in list_payments(found)), 2)
+    if count < 1 or paid != total:
+        return failed(f"EUR {paid:.2f} of EUR {total:.2f} is paid. Make the payments first.")
+
+    claim = _claim_file(found)
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None)
+    flight = _booked_flight(claim)
+    if to is None or flight is None:
+        return failed("No contact address or booked flight for this claim. Ask an officer.")
+    leg = next(s for s in _csv_rows("segments", pnr) if (s["flight_no"], s["dep_date"]) == flight)
+    payout = claim.get("payout") or {}
+    last4 = re.sub(r"\s", "", payout.get("iban") or payout.get("account_number") or "")[-4:]
+    person = (claim.get("passengers") or [{}])[0]
+    name = f"{person.get('first_name', '')} {person.get('last_name', '')}".strip()
+    language = (claim.get("language") or "en").lower()
+    german = language == "de"
+    share = f"{comp / count:.2f}"
+    if german:
+        subject = f"Ihre Anfrage {found}: Ausgleichszahlung genehmigt"
+        lines = [f"Guten Tag {name},",
+                 f"vielen Dank für Ihre Anfrage zum Flug {flight[0]} am {flight[1]}, {leg['origin']} nach {leg['destination']}.",
+                 f"Wir haben unsere Betriebsdaten geprüft. {_APPROVALS[reason][1]} Nach Artikel 7 der Verordnung (EG) "
+                 f"Nr. 261/2004 stehen Ihnen EUR {share} pro Person zu ({count} Person(en), insgesamt EUR {comp:.2f})."]
+        lines += [f"Außerdem erstatten wir Ihnen Auslagen in Höhe von EUR {care:.2f}."] if care > 0 else []
+        lines += [f"Wir überweisen EUR {total:.2f} innerhalb von 7 Werktagen auf das Konto mit der Endung {last4}.",
+                  "Mit freundlichen Grüßen\nPassenger Claims Unit, Corvia Airways"]
+    else:
+        subject = f"Your claim {found}: compensation approved"
+        lines = [f"Dear {name},",
+                 f"Thank you for your claim about flight {flight[0]} on {flight[1]}, {leg['origin']} to {leg['destination']}.",
+                 f"We have checked our operational records. {_APPROVALS[reason][0]} Under Regulation (EC) No 261/2004, "
+                 f"Article 7, you are entitled to compensation of EUR {share} per passenger ({count} passenger(s), "
+                 f"EUR {comp:.2f} in total)."]
+        lines += [f"We will also reimburse EUR {care:.2f} of your expenses."] if care > 0 else []
+        lines += [f"We will transfer EUR {total:.2f} to the account ending in {last4} within 7 working days.",
+                  "Kind regards,\nPassenger Claims Unit, Corvia Airways"]
+    body = "\n\n".join(lines)
+    if language not in ("en", "de"):
+        try:
+            subject, body = _translate(subject, body, language)
+        except Exception as exc:
+            return failed(f"Could not translate the letter ({type(exc).__name__}). Nothing was sent.")
+        text = f"{subject}\n{body}"
+        must_keep = [found, flight[0].split()[-1], "261/2004", share, f"{total:.2f}", last4]
+        lost = [m for m in must_keep if m not in text and m not in text.replace(",", ".")]
+        if lost:
+            return failed(f"The translation lost {', '.join(lost)}. Nothing was sent.")
+    letter = send_letter(found, to, subject, body)
+    return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -1635,4 +1729,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
          check_atfm, get_metar, check_occ_and_delay_codes,
-         initiate_sepa_payout, send_denial_letter, send_need_info_letter]
+         initiate_sepa_payout, send_denial_letter, send_need_info_letter, send_approval_letter]
