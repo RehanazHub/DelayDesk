@@ -826,6 +826,37 @@ def calculate_compensation(origin_coords: tuple[float, float] | None = None, des
                               reduction_applied=reduced, total_comp_eur=amount * passenger_count, error=None)
 
 
+class BankResult(TypedDict):
+    valid: bool
+    reason_code: str         # "NONE" or "INVALID_BANK_DETAILS"
+    error: str | None
+
+
+def _iban_ok(iban: str) -> bool:
+    """ISO 13616: move the first four characters to the end, letters become 10-35, remainder of 97 must be 1."""
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", iban):
+        return False
+    return int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 == 1
+
+
+@tool
+def validate_bank_details(iban: str | None = None, swift: str | None = None) -> BankResult:
+    """Are the claim's payout details usable? Give the IBAN, the SWIFT/BIC, or both, exactly as on the claim."""
+    iban = re.sub(r"[\s-]", "", iban or "").upper()
+    swift = (swift or "").strip().upper()
+    problems = []
+    if iban and not _iban_ok(iban):
+        problems.append("the IBAN is not valid")
+    if swift and not re.fullmatch(r"[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?", swift):
+        problems.append("the SWIFT/BIC code is not valid")
+    if not iban and not swift:
+        problems.append("no IBAN or SWIFT/BIC was given")
+    if problems:
+        return BankResult(valid=False, reason_code="INVALID_BANK_DETAILS",
+                          error=f"Please check your bank details: {' and '.join(problems)}.")
+    return BankResult(valid=True, reason_code="NONE", error=None)
+
+
 class ReceiptFacts(BaseModel):
     """What one receipt says. Leave a field empty when the receipt does not say it."""
     category: str | None = None        # "meal", "hotel", "transport" or "other"
@@ -955,4 +986,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_cancellation_notice,
          check_boarding, calculate_flight_delay,
          ask_officer,
-         calculate_compensation, calculate_care]
+         calculate_compensation, calculate_care, validate_bank_details]
