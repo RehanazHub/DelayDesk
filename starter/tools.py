@@ -20,6 +20,7 @@ from typing import TypedDict
 
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
+from langgraph.types import interrupt
 from pydantic import BaseModel
 
 from corvia.services import list_payments
@@ -744,6 +745,39 @@ def calculate_flight_delay(sched_arr_utc: str | None = None, first_door_open_utc
     return DelayResult(status="OK", delay_min=delay, bucket=bucket, error=None)
 
 
+class OfficerAnswer(TypedDict):
+    status: str              # "OK" or "ERROR" (ERROR: there is no ruling)
+    comp_due: bool | None    # True: the claim goes on to payment. None when there is no ruling.
+    officer_note: str
+    error: str | None
+
+
+@tool
+def ask_officer(claim_id: str | None = None, delay_min: int | None = None, evidence: dict | None = None,
+                reason: str | None = None) -> OfficerAnswer:
+    """Pause and ask a Claims Officer for a ruling. Ask only in these cases:
+    1. The arrival delay is exactly 180 minutes: give delay_min, no reason needed.
+    2. Records disagree or are unclear, or the handbook and the law disagree: give reason, saying what is unclear.
+    evidence holds the facts the officer needs to decide."""
+    def failed(message):
+        return OfficerAnswer(status="ERROR", comp_due=None, officer_note="", error=message)
+
+    claim_id, reason = (claim_id or "").strip(), (reason or "").strip()
+    claim_id = _claim_id(claim_id) or claim_id
+    if not claim_id or evidence is None:
+        return failed("Please provide claim_id and evidence")
+    if not reason and delay_min != 180:
+        return failed("No ruling needed: the delay is not exactly 180 minutes. To ask about something else, give a reason.")
+
+    # Nothing with a side effect may come before this line: the tool runs again from the top when resumed.
+    reply = interrupt({"type": "ask_officer", "claim_id": claim_id, "delay_min": delay_min, "evidence": evidence,
+                       "question": reason or "The arrival delay is exactly 180 minutes. Is compensation due?"})
+
+    if not isinstance(reply, dict) or not isinstance(reply.get("approved"), bool):
+        return failed("The officer's reply did not say approved or not")
+    return OfficerAnswer(status="OK", comp_due=reply["approved"], officer_note=str(reply.get("answer") or ""), error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -769,4 +803,5 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_poa, check_staff_ticket,
          check_prior_payouts,
          check_cancellation_notice,
-         check_boarding, calculate_flight_delay]
+         check_boarding, calculate_flight_delay,
+         ask_officer]

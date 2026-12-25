@@ -52,7 +52,10 @@ def review(agent, claim_id: str):
                 decisions.append({"type": "approve"})
         resume = {"decisions": decisions}
     else:
-        resume = {"type": "answer", "approved": True, "answer": input("\nYour answer to the agent: ")}
+        choice = ""
+        while choice not in ("yes", "no"):
+            choice = input("\nApprove payment? (yes/no): ").strip().lower()
+        resume = {"type": "answer", "approved": choice == "yes", "answer": input("Your note to the agent: ")}
     # TODO (must-have): when you edit or reject, ask for a one-line note and save it to the long-term store,
     # so the agent can use it on similar claims (Class 12 at 21:48, Class 13 at 1:13:05).
     result = agent.invoke(Command(resume=resume), config, version="v2")
