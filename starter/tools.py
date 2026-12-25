@@ -1067,6 +1067,24 @@ def _regulations(locations: list[str], window: tuple[datetime, datetime]) -> lis
                 and _utc(r["start_utc"]) <= window[1] and _utc(r["end_utc"]) >= window[0]]
 
 
+def _metars(station: str, window: tuple[datetime, datetime]) -> list[dict]:
+    with open(os.path.join(DATA, "external", "metar_archive.csv"), encoding="utf-8", newline="") as fh:
+        return [r for r in csv.DictReader(fh) if r["station"] == station and window[0] <= _utc(r["obs_utc"]) <= window[1]]
+
+
+_WEATHER_GROUP = re.compile(r"[-+]?(VC)?(MI|BC|PR|DR|BL|SH|FZ)?(TS)?(RA|SN|FG|DZ|PL|GR|GS|SG|BR)*")
+
+
+def _adverse(raw: str) -> bool:
+    """Fog, snow or thunderstorm observed. Words after NOSIG, BECMG or TEMPO are a forecast, not an observation."""
+    for word in raw.split()[2:]:
+        if word in ("NOSIG", "BECMG", "TEMPO", "RMK"):
+            return False
+        if word and _WEATHER_GROUP.fullmatch(word) and ("FG" in word or "SN" in word or "TS" in word):
+            return True
+    return False
+
+
 class AtfmResult(TypedDict):
     status: str                 # "OK" or "ERROR"
     has_atfm: bool
@@ -1092,6 +1110,37 @@ def check_atfm(flight_number: str | None = None, flight_date: str | None = None,
     places = [_icao(flight["origin"]), _icao(flight["destination"])]
     rows = _regulations(places + _control_centres(flight["origin"], flight["destination"]), window)
     return AtfmResult(status="OK", has_atfm=bool(rows), regulations=rows, within_window=bool(rows), error=None)
+
+
+class MetarResult(TypedDict):
+    status: str                  # "OK" or "ERROR"
+    has_adverse_weather: bool
+    observations: list[dict]     # only the reports showing fog, snow or thunderstorm
+    reports_checked: int         # 0 means nothing is archived, which proves nothing
+    within_window: bool
+    error: str | None
+
+
+@tool
+def get_metar(airport_icao: str | None = None, sched_dep_utc: str | None = None,
+              actual_off_block_utc: str | None = None) -> MetarResult:
+    """Fog, snow or thunderstorm reported at an airport ("LOWW" or "VIE"), from 1 hour before scheduled departure to
+    1 hour after off-block (scheduled departure if it never left)."""
+    def failed(message):
+        return MetarResult(status="ERROR", has_adverse_weather=False, observations=[], reports_checked=0,
+                           within_window=False, error=message)
+
+    station = _icao(airport_icao)
+    if station is None:
+        return failed("Please provide a valid airport code, for example LOWW")
+    try:
+        window = _window(sched_dep_utc, actual_off_block_utc)
+    except ValueError:
+        return failed("Please provide sched_dep_utc (and off-block, if it left) like 2026-12-01T06:00:00Z")
+    reports = _metars(station, window)
+    bad = [r for r in reports if _adverse(r["raw"])]
+    return MetarResult(status="OK", has_adverse_weather=bool(bad), observations=bad, reports_checked=len(reports),
+                       within_window=bool(bad), error=None)
 
 
 # ------------------------------------------------------------------ yours to build
@@ -1122,4 +1171,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_boarding, calculate_flight_delay,
          ask_officer,
          calculate_compensation, calculate_care, validate_bank_details, request_human_approval,
-         check_atfm]
+         check_atfm, get_metar]
