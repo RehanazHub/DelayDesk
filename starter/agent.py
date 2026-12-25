@@ -27,7 +27,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from corvia.schema import Decision
 from corvia.services import run_dir
-from starter.tools import TOOLS
+from starter.tools import TOOLS, _claim_id
 
 SYSTEM_PROMPT = """You are DelayDesk, the claims handler of Corvia Airways' Passenger Claims Unit.
 You decide one EU261 claim at a time, strictly by the Claims Handbook v5 (never the superseded v4).
@@ -40,6 +40,10 @@ def submit_decision(**decision) -> dict:
     """Record the final decision for a claim. Call it exactly once per claim, after all checks.
     A Claims Officer may have to sign off first (Claims Handbook section 8); you will be told if they edited it."""
     d = Decision(**decision)
+    found = _claim_id(d.claim_id)
+    if found is None:
+        return {"recorded": False, "error": f"No claim {d.claim_id} in the inbox"}
+    d.claim_id = found
     os.makedirs(os.path.join(run_dir(), "decided"), exist_ok=True)
     with open(os.path.join(run_dir(), "decided", f"{d.claim_id}.json"), "w", encoding="utf-8") as fh:
         json.dump(d.model_dump(), fh, ensure_ascii=False, indent=2)

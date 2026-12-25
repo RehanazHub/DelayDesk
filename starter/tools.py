@@ -37,13 +37,27 @@ def _db(name: str) -> sqlite3.Connection:
 
 
 # ------------------------------------------------------------------ examples (done)
+def _claim_id(claim_id: str) -> str | None:
+    """The claim ID, only if the inbox has a claim by exactly that name. Never a path."""
+    typed = (claim_id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", typed):  # keeps lookups inside the inbox
+        return None
+    return typed if f"{typed}.json" in os.listdir(INBOX) else None
+
+
+def _clean_pnr(pnr: str | None) -> str:
+    """Upper case, without outer spaces, "-" or "_": "37-ny2v" is booking 37NY2V."""
+    return (pnr or "").strip().upper().replace("-", "").replace("_", "")
+
+
 @tool
 def get_claim(claim_id: str) -> dict:
     """Load a claim from the claims inbox: the form fields, the claimant's message and the names of attached files."""
-    path = os.path.join(INBOX, f"{claim_id}.json")
-    if not os.path.exists(path):
+    found = _claim_id(claim_id)
+    if found is None:
         return {"error": f"No claim {claim_id} in the inbox"}
-    return json.load(open(path, encoding="utf-8"))
+    with open(os.path.join(INBOX, f"{found}.json"), encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 @tool
