@@ -154,27 +154,97 @@ def _clean_flight_no(flight_no: str | None) -> str:
     return " ".join((flight_no or "").upper().replace("CVR", "CVR ").split())
 
 
-@tool
-def verify_flight_operated(flight_no: str | None = None, dep_date_local: str | None = None) -> dict:
-    """Check who operated a flight and whether Corvia handles the claim (flight_no like "CVR 131", local date YYYY-MM-DD).
-    Take both from the booking (find_booking), not from the claim form, which is often wrong.
+def _utc(text: str) -> datetime:
+    """A timestamp such as 2026-11-30T18:12:00Z as an aware UTC time; one without a zone is taken as UTC."""
+    stamp = datetime.fromisoformat(text.strip())
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
 
-    status "success" means Corvia operated it; "deny" carries a "reason" code; "Reject" and "not_found" carry an
-    "error". A found flight also returns its route, operating_carrier and flight_status (OPERATED or CANCELLED)."""
-    fn = " ".join((flight_no or "").upper().replace("CVR", "CVR ").split())
-    date = (dep_date_local or "").strip()
-    if not fn or not date:
-        return {"status": "Reject", "error": "Flight number and date are required to check further"}
+
+# EU, EEA (Norway, Iceland, Liechtenstein) and Switzerland: the area EU261 treats as one (handbook sections 3.1 and 5)
+EU261_COUNTRIES = set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK NO IS LI CH".split())
+
+
+class Route(TypedDict):
+    origin: str
+    destination: str
+    intra_eu: bool
+
+
+class FlightResult(TypedDict):
+    normalized_flight: str
+    flight_id: str | None
+    operating_carrier: str | None
+    status: str                       # "OPERATED", "CANCELLED", "NOT_FOUND" or "ERROR"
+    scope: str | None                 # "IN_SCOPE", "OPERATED_BY_PARTNER" or "NOT_IN_SCOPE"
+    sched_dep_utc: str | None
+    sched_arr_utc: str | None
+    actual_off_block_utc: str | None
+    first_door_open_utc: str | None
+    route: Route | None
+    source_row: dict | None           # the flights.csv row
+    error: str | None
+
+
+def _in_eu261_area(airport: str) -> bool:
+    with open(os.path.join(DATA, "csv", "airports.csv"), encoding="utf-8", newline="") as fh:
+        return any(r["iata"] == airport and r["country"] in EU261_COUNTRIES for r in csv.DictReader(fh))
+
+
+@tool
+def verify_flight_operated(flight_number: str | None = None, flight_date: str | None = None,
+                           received_utc: str | None = None) -> FlightResult:
+    """Look up a flight (number like "CVR 131", local departure date) and say whether Corvia handles a claim for it.
+    Take number and date from the booking, not from the claim form, which is often wrong.
+    Always pass received_utc from the claim: a claim filed before the flight's outcome is known gets status "ERROR"
+    (ask to try again later; this is not a refusal).
+
+    scope "IN_SCOPE" means Corvia operated it; "OPERATED_BY_PARTNER" and "NOT_IN_SCOPE" mean deny."""
+    fn = _clean_flight_no(flight_number)
+
+    def failed(status, error):
+        return FlightResult(normalized_flight=fn, flight_id=None, operating_carrier=None, status=status, scope=None,
+                            sched_dep_utc=None, sched_arr_utc=None, actual_off_block_utc=None,
+                            first_door_open_utc=None, route=None, source_row=None, error=error)
+
+    dates = _possible_dates((flight_date or "").strip())
+    typed = (flight_date or "").strip()
+    asks = []
+    if not fn:
+        asks.append("Please provide the flight number, for example CVR 131.")
+    if not typed:
+        asks.append("Please provide the flight date, for example 2026-12-01.")
+    elif not dates:
+        asks.append(f"We could not read the flight date '{typed}'. Please enter it like 2026-12-01 or 1 Dec 2026.")
+    if asks:
+        return failed("ERROR", " ".join(asks))
+    if len(dates) > 1:
+        return failed("ERROR", f"flight_date {typed} is ambiguous: is it MM DD YYYY or DD MM YYYY?")
+    day = dates.pop()
     with open(os.path.join(DATA, "csv", "flights.csv"), encoding="utf-8", newline="") as fh:
-        f = next((r for r in csv.DictReader(fh) if r["flight_no"] == fn and r["dep_date_local"] == date), None)
+        f = next((r for r in csv.DictReader(fh) if r["flight_no"] == fn and r["dep_date_local"] == day), None)
     if f is None:
-        return {"status": "not_found", "error": "No flight found for this number and date."}
-    flight = {k: f[k] for k in ("flight_no", "dep_date_local", "origin", "destination", "operating_carrier")}
-    flight["flight_status"] = f["status"]
+        return failed("NOT_FOUND", "No flight found for this number and date.")
+
     if f["operating_carrier"] == "CVR":
-        return {"status": "success", **flight}
-    reason = "OPERATED_BY_PARTNER" if f["origin"] == "VIE" else "NOT_IN_SCOPE"
-    return {"status": "deny", "reason": reason, **flight}
+        scope = "IN_SCOPE"
+    else:
+        scope = "OPERATED_BY_PARTNER" if _in_eu261_area(f["origin"]) else "NOT_IN_SCOPE"
+    if scope == "IN_SCOPE" and received_utc is not None:
+        try:
+            received = _utc(received_utc)
+        except ValueError:
+            return failed("ERROR", "Please provide the time the claim was received, like 2026-12-01T10:30:00Z.")
+        cancelled = f["status"] == "CANCELLED"
+        if received < _utc(f["cancel_decided_utc"] if cancelled else f["first_door_open_utc"]):
+            return failed("ERROR", "Please try again later, after the system has more details." if cancelled
+                          else "Your flight has not landed yet. Please file again after arrival.")
+
+    route = Route(origin=f["origin"], destination=f["destination"],
+                  intra_eu=_in_eu261_area(f["origin"]) and _in_eu261_area(f["destination"]))
+    return FlightResult(normalized_flight=fn, flight_id=f["flight_id"], operating_carrier=f["operating_carrier"],
+                        status=f["status"], scope=scope, sched_dep_utc=f["sched_dep_utc"] or None,
+                        sched_arr_utc=f["sched_arr_utc"] or None, actual_off_block_utc=f["off_block_utc"] or None,
+                        first_door_open_utc=f["first_door_open_utc"] or None, route=route, source_row=f, error=None)
 
 
 def _possible_dates(text: str) -> set[str]:
