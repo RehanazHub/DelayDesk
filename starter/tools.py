@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 import sqlite3
 from datetime import datetime
 
@@ -119,6 +120,10 @@ def verify_passenger(pnr: str | None = None, full_name: str | None = None) -> di
     return {"status": "success", **matches[0]}
 
 
+def _clean_flight_no(flight_no: str | None) -> str:
+    return " ".join((flight_no or "").upper().replace("CVR", "CVR ").split())
+
+
 @tool
 def verify_flight_operated(flight_no: str | None = None, dep_date_local: str | None = None) -> dict:
     """Check who operated a flight and whether Corvia handles the claim (flight_no like "CVR 131", local date YYYY-MM-DD).
@@ -142,6 +147,63 @@ def verify_flight_operated(flight_no: str | None = None, dep_date_local: str | N
     return {"status": "deny", "reason": reason, **flight}
 
 
+def _possible_dates(text: str) -> set[str]:
+    """Every date (YYYY-MM-DD) the text could mean: none if unreadable, two if day and month could be swapped."""
+    text = " ".join(text.replace(",", " ").split())
+    if not re.search(r"\d{4}", text):
+        text = re.sub(r"^(.+[-/. ].+[-/. ])(\d{2})$", r"\g<1>20\2", text)  # a two-digit year means 20xx
+    attempts = []
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        attempts = [(text, "%Y-%m-%d")]
+    elif m := re.fullmatch(r"(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})", text):
+        attempts = [(" ".join(m.groups()), fmt) for fmt in ("%d %m %Y", "%m %d %Y")]
+    elif re.search(r"\b\d{4}$", text):
+        attempts = [(re.sub(r"[-/.]", " ", text), fmt) for fmt in ("%d %b %Y", "%d %B %Y", "%b %d %Y", "%B %d %Y")]
+    found = set()
+    for value, fmt in attempts:
+        try:
+            found.add(datetime.strptime(" ".join(value.split()), fmt).strftime("%Y-%m-%d"))
+        except ValueError:
+            pass
+    return found
+
+
+@tool
+def verify_flight_info_matches_booking(pnr: str | None = None, flight_number: str | None = None, flight_date: str | None = None) -> dict:
+    """Pre-check: do the flight number and date on the claim match what this PNR actually booked?
+    All three inputs are required. Pass flight_date exactly as the user wrote it; do not reformat it.
+    If the message says the date is ambiguous, ask the user which order they meant; never guess.
+
+    status is MATCH, MISMATCH (reason_code FLIGHT_INFO_MISMATCH), NO_BOOKING_FOUND (continue to the next check)
+    or ERROR (message names the missing or invalid fields)."""
+    def result(status, reason_code="NONE", row=None, message=None):
+        return {"status": status, "reason_code": reason_code, "booked_flight_number": row and row["flight_no"],
+                "booked_flight_date": row and row["dep_date"], "source_row": row, "message": message}
+
+    pnr = (pnr or "").strip().upper()
+    fn = _clean_flight_no(flight_number)
+    typed = (flight_date or "").strip()
+    dates = _possible_dates(typed)
+    bad = [name for name, value in (("pnr", pnr), ("flight_number", fn)) if not value]
+    if not dates:
+        bad.append("flight_date")
+    problems = [f"Missing or invalid: {', '.join(bad)}"] if bad else []
+    if len(dates) > 1:
+        problems.append(f"flight_date {typed} is ambiguous: is it MM DD YYYY or DD MM YYYY?")
+    if problems:
+        return result("ERROR", message=". ".join(problems))
+    date = dates.pop()
+    with open(os.path.join(DATA, "csv", "segments.csv"), encoding="utf-8", newline="") as fh:
+        booked = [r for r in csv.DictReader(fh) if r["pnr"] == pnr]
+    if not booked:
+        return result("NO_BOOKING_FOUND")
+    row = next((r for r in booked if r["flight_no"] == fn and r["dep_date"] == date), None)
+    if row:
+        return result("MATCH", row=row)
+    # With two booked flights and neither matching, no single one can be named.
+    return result("MISMATCH", "FLIGHT_INFO_MISMATCH", booked[0] if len(booked) == 1 else None, "Please check your flight details")
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -162,4 +224,5 @@ def verify_flight_operated(flight_no: str | None = None, dep_date_local: str | N
 #  send_letter(...)                            corvia.services.send_letter
 
 
-TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated]
+TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
+         verify_flight_info_matches_booking]
