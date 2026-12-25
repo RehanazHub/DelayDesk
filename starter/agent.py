@@ -54,11 +54,9 @@ A tool result with status "ERROR" means nothing was checked: never treat it as a
    Delayed: get_flight, then calculate_flight_delay at the final destination of the booking.
    Under 180 minutes: DELAY_UNDER_3H. Exactly 180: ask_officer. A passenger's own times are not evidence.
    Separate bookings: judge the first flight alone (SEPARATE_BOOKINGS).
-10. Extraordinary circumstances (from get_flight's delay codes and OCC remarks; the OCC remark beats the station code).
-   Technical faults (41-48) and our own staff strike (98) are never extraordinary. Weather (71-77, 84), air traffic
-   control (81-83, 89), security (85), bird strike (51) excuse compensation only if the records prove it. Code 93 only
-   if the same aircraft's earlier flight was delayed for such a reason. If you cannot prove it with the records you
-   have, ask_officer and say what is missing.
+10. Extraordinary circumstances (cancelled or 180+ minutes late, unless already decided): call
+   check_occ_and_delay_codes. ec_proven true: no compensation, reason = ec_reason. ec_proven false: compensation is
+   due; use ec_reason if it gives one. ERROR: ask_officer. check_atfm and get_metar show the underlying records.
 11. Amount per passenger, by great-circle distance from first origin to final destination: up to 1500 km EUR 250;
     over 1500 km inside the EU/EEA/Switzerland, or 1500-3500 km, EUR 400; other flights over 3500 km EUR 600.
     Half of EUR 600 (300) if that delay is 180-239 minutes. Half for a rerouted passenger who arrived within
