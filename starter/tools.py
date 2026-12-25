@@ -546,6 +546,80 @@ def check_prior_payouts(pnr: str | None = None, flight_number: str | None = None
     return result(comp=comp, refund=bool(refunds), care=care, rows=paid + ours + refunds)
 
 
+class CancellationResult(TypedDict):
+    status: str                  # "FOUND", "NOT_FOUND" or "ERROR"; exempt_reason means nothing unless FOUND
+    notice_days: float | None
+    took_replacement: bool
+    refund_taken: bool
+    dep_early_min: int | None    # replacement left this long before the original time (negative: later)
+    arr_late_min: int | None     # replacement arrived this long after the original time (negative: earlier)
+    exempt_reason: str           # "NONE", "CANCELLATION_NOTICE_14D" or "REROUTE_WITHIN_LIMITS"
+    source_row: dict | None      # the first cancellation notification
+    error: str | None
+
+
+def _flight_row(flight_no: str, day: str) -> dict | None:
+    with open(os.path.join(DATA, "csv", "flights.csv"), encoding="utf-8", newline="") as fh:
+        return next((r for r in csv.DictReader(fh) if r["flight_no"] == flight_no and r["dep_date_local"] == day), None)
+
+
+@tool
+def check_cancellation_notice(pnr: str | None = None, flight_number: str | None = None, flight_date: str | None = None,
+                              sched_dep_utc: str | None = None, sched_arr_utc: str | None = None) -> CancellationResult:
+    """For a CANCELLED flight: how much notice was given, and does the notice or the replacement flight remove the
+    right to compensation (handbook section 4.3)? All five inputs are required; take the flight and its scheduled
+    times from verify_flight_operated.
+
+    Only when status is "FOUND": exempt_reason "NONE" means compensation may still be due."""
+    def result(status, error=None, notice_days=None, replaced=False, refunded=False, early=None, late=None,
+               reason="NONE", row=None):
+        return CancellationResult(status=status, notice_days=notice_days, took_replacement=replaced,
+                                  refund_taken=refunded, dep_early_min=early, arr_late_min=late, exempt_reason=reason,
+                                  source_row=row, error=error)
+
+    pnr = (pnr or "").strip().upper()
+    fn = _clean_flight_no(flight_number)
+    dates = _possible_dates((flight_date or "").strip())
+    bad = [name for name, value in (("pnr", pnr), ("flight_number", fn)) if not value]
+    if len(dates) != 1:
+        bad.append("flight_date")
+    times = {}
+    for name, value in (("sched_dep_utc", sched_dep_utc), ("sched_arr_utc", sched_arr_utc)):
+        try:
+            times[name] = _utc(value or "")
+        except ValueError:
+            bad.append(name)
+    if bad:
+        return result("ERROR", f"Please provide a valid {', '.join(bad)}")
+    day = dates.pop()
+
+    # Notifications name only the PNR, and schedule changes are not cancellation notices.
+    notices = [r for r in _csv_rows("notifications", pnr) if r["template"].startswith("FLIGHT_CANCELLED")]
+    if not notices:
+        return result("NOT_FOUND", "No cancellation notification found for this booking.")
+    first = min(notices, key=lambda r: _utc(r["sent_utc"]))
+    notice = (times["sched_dep_utc"] - _utc(first["sent_utc"])).total_seconds() / 86400
+    refunded = bool(_csv_rows("refunds", pnr))
+    new = next((r for r in _csv_rows("reaccommodation", pnr)
+                if r["reason"] == "CANCELLATION" and r["orig_flight"] == fn and r["orig_date"] == day), None)
+    early = late = None
+    if new:
+        f = _flight_row(new["new_flight"], new["new_date"])
+        if f is None or not f["off_block_utc"] or not f["first_door_open_utc"]:
+            return result("ERROR", f"No actual times for replacement flight {new['new_flight']} on {new['new_date']}")
+        early = int((times["sched_dep_utc"] - _utc(f["off_block_utc"])).total_seconds() / 60)
+        late = int((_utc(f["first_door_open_utc"]) - times["sched_arr_utc"]).total_seconds() / 60)
+
+    if notice >= 14:
+        reason = "CANCELLATION_NOTICE_14D"
+    elif not refunded and new and (early <= 120 and late <= 240 if notice >= 7 else early <= 60 and late < 120):
+        reason = "REROUTE_WITHIN_LIMITS"
+    else:
+        reason = "NONE"
+    return result("FOUND", notice_days=round(notice, 2), replaced=bool(new), refunded=refunded, early=early, late=late,
+                  reason=reason, row=first)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -569,4 +643,4 @@ def check_prior_payouts(pnr: str | None = None, flight_number: str | None = None
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
          verify_flight_info_matches_booking, check_time_limit,
          check_poa, check_staff_ticket,
-         check_prior_payouts]
+         check_prior_payouts, check_cancellation_notice]
