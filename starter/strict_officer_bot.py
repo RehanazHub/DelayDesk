@@ -28,6 +28,9 @@ class StrictOfficerBot(OfficerBot):
 
     def review(self, claim_id: str, value) -> dict:
         resume = super().review(claim_id, value)  # logs the review for the scorer, as the original bot does
+        if isinstance(value, dict) and value.get("type") == "request_human_approval":
+            ok = picked(claim_id)  # a sign-off, so the same draw as the other sign-off pause
+            return {**resume, "approved": ok, "answer": "Officer: approved." if ok else REJECTED}
         if not (isinstance(value, dict) and "action_requests" in value):
             return {"type": "answer", "approved": False, "answer": NO_RULING}
         decision = {"type": "approve"} if picked(claim_id) else {"type": "reject", "message": REJECTED}

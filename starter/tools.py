@@ -24,7 +24,7 @@ from langchain.tools import tool
 from langgraph.types import interrupt
 from pydantic import BaseModel
 
-from corvia.services import list_payments
+from corvia.services import list_payments, run_dir
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -959,6 +959,70 @@ def calculate_care(claim_id: str | None = None, event_type: str | None = None, d
                   total=round(max(total - (already_paid_eur or 0), 0), 2))
 
 
+# Words that show rule A4, in the languages claims arrive in. The agent can also flag A4 itself.
+_A4_WORDS = re.compile(
+    r"\b(lawyers?|solicitors?|court|legal action|regulator|apf|civil aviation authority|media|the press|journalists?|"
+    r"newspapers?|anwalt|rechtsanwalt|anwältin|gericht|klage|schlichtungsstelle|medien|presse|avocats?|tribunal|"
+    r"abogad[oa]s?|juzgado|prensa|avvocato|giornali|advokat|domstol)\b|वकील|अदालत|कोर्ट|मीडिया", re.IGNORECASE)
+
+
+def officer_rules(claim_id: str, decision: dict) -> list[str]:
+    """Which of the handbook section 8 rules (A1-A4) apply to this proposed decision."""
+    claim = {}
+    if found := _claim_id(claim_id):
+        with open(os.path.join(INBOX, f"{found}.json"), encoding="utf-8") as fh:
+            claim = json.load(fh)
+    total = float(decision.get("compensation_eur") or 0) + float(decision.get("care_eur") or 0)
+    rules = []
+    if total >= 600:
+        rules.append("A1")
+    if str(decision.get("reason") or "").startswith("EXTRAORDINARY"):
+        rules.append("A2")
+    if claim.get("agency"):
+        rules.append("A3")
+    if _A4_WORDS.search(claim.get("message") or ""):
+        rules.append("A4")
+    return rules
+
+
+def approval_path(claim_id: str) -> str:
+    return os.path.join(run_dir(), "approvals", f"{claim_id}.json")
+
+
+class ApprovalResult(TypedDict):
+    decision: str                   # "APPROVE", "EDIT" or "REJECT"
+    edited_payload: dict | None
+    officer_note: str
+
+
+@tool
+def request_human_approval(claim_id: str, proposed_decision: dict, gate_reasons: list[str] | None = None) -> ApprovalResult:
+    """Get a Claims Officer's sign-off before submit_decision (handbook section 8). Pauses if rule A1 (total
+    >= EUR 600), A2 (extraordinary circumstances), A3 (intermediary) or A4 (lawyer, court, regulator, media)
+    applies. proposed_decision: outcome, reason, compensation_eur, care_eur. gate_reasons: rules you noticed.
+    On EDIT record edited_payload; on REJECT record compensation_eur 0 and care_eur 0."""
+    noticed = [r.strip().upper() for r in gate_reasons or [] if r.strip().upper() in ("A1", "A2", "A3", "A4")]
+    rules = sorted(set(officer_rules(claim_id, proposed_decision)) | set(noticed))
+    if not rules:
+        return ApprovalResult(decision="APPROVE", edited_payload=None, officer_note="No sign-off needed.")
+    # Nothing may happen before interrupt(): the tool runs again from the top when the officer answers.
+    reply = interrupt({"type": "request_human_approval", "claim_id": claim_id, "gate_reasons": rules,
+                       "proposed_decision": proposed_decision,
+                       "question": f"Sign off this decision? Rules: {', '.join(rules)}"})
+    if not isinstance(reply, dict) or not isinstance(reply.get("approved"), bool):
+        raise ValueError('The officer reply needs "approved": true or false')
+    edited = reply.get("edited_payload") or None
+    verdict = "REJECT" if not reply["approved"] else "EDIT" if edited else "APPROVE"
+    signed = {**proposed_decision, **(edited or {})}
+    if verdict == "REJECT":
+        signed.update(compensation_eur=0, care_eur=0)
+    path = approval_path(_claim_id(claim_id) or "unknown")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"decision": verdict, "signed": signed}, fh)
+    return ApprovalResult(decision=verdict, edited_payload=edited, officer_note=str(reply.get("answer") or ""))
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -986,4 +1050,4 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_cancellation_notice,
          check_boarding, calculate_flight_delay,
          ask_officer,
-         calculate_compensation, calculate_care, validate_bank_details]
+         calculate_compensation, calculate_care, validate_bank_details, request_human_approval]

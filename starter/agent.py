@@ -27,7 +27,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from corvia.schema import Decision
 from corvia.services import run_dir
-from starter.tools import TOOLS, _claim_id
+from starter.tools import TOOLS, _claim_id, approval_path, officer_rules
 
 SYSTEM_PROMPT = """You are DelayDesk, the claims handler of Corvia Airways' Passenger Claims Unit.
 You decide one EU261 claim at a time, strictly by the Claims Handbook v5 (never the superseded v4).
@@ -68,10 +68,33 @@ A tool result with status "ERROR" means nothing was checked: never treat it as a
     else 25; hotel 160 per room per night; transport 50 per ride; never alcohol. Subtract care already paid.
 13. If money is payable and the claim's payout details are missing or malformed: NEED_INFO INVALID_BANK_DETAILS.
 
+Use the tools for sums, never your own arithmetic: calculate_compensation (step 11, airport codes),
+calculate_care (step 12), validate_bank_details (step 13). If calculate_care returns ERROR, ask_officer.
+Sign-off: before submit_decision call request_human_approval with the proposed decision; it pauses only when
+rule A1-A4 applies. Put A4 in gate_reasons if the claimant mentions a lawyer, court, regulator or the media.
+Check boarding only for flights that operated.
+
 Officer: use ask_officer only for the cases above, or when records disagree. If the officer says no further
 information is available, that is not a ruling on the facts: decide from the records.
 Finish by calling submit_decision exactly once. The reason is the first check that decided the claim. Outcome is PAY
 (compensation, maybe with care), CARE_ONLY, DENY or NEED_INFO. A sign-off may pause you; follow the officer's edit."""
+
+
+def _signed_off(claim_id: str) -> dict | None:
+    """The officer's sign-off recorded by request_human_approval, if there is one."""
+    path = approval_path(claim_id)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _matches(sign_off: dict, args: dict) -> bool:
+    signed = sign_off["signed"]
+    same = all(float(args.get(k) or 0) == float(signed.get(k) or 0) for k in ("compensation_eur", "care_eur"))
+    if sign_off["decision"] == "REJECT":
+        return same
+    return same and all(args.get(k) == signed[k] for k in ("outcome", "reason") if k in signed)
 
 
 @tool(args_schema=Decision)
@@ -83,6 +106,9 @@ def submit_decision(**decision) -> dict:
     if found is None:
         return {"recorded": False, "error": f"No claim {d.claim_id} in the inbox"}
     d.claim_id = found
+    sign_off = _signed_off(found)
+    if sign_off and _matches(sign_off, d.model_dump()):
+        d.officer_reviewed, d.officer_action = True, sign_off["decision"].lower()
     os.makedirs(os.path.join(run_dir(), "decided"), exist_ok=True)
     with open(os.path.join(run_dir(), "decided", f"{d.claim_id}.json"), "w", encoding="utf-8") as fh:
         json.dump(d.model_dump(), fh, ensure_ascii=False, indent=2)
@@ -90,17 +116,15 @@ def submit_decision(**decision) -> dict:
 
 
 def needs_officer(request) -> bool:
-    """Sign-off function: True means pause for a Claims Officer before submit_decision runs.
-
-    request.tool_call["args"] holds the proposed decision. Claims Handbook section 8:
-      A1 total payout (compensation + care) >= EUR 600
-      A2 compensation refused or reduced because of extraordinary circumstances
-      A3 claim submitted by an intermediary          <- not in the decision args: how will you know?
-      A4 claimant mentions legal action or a regulator  <- same question
-    """
+    """Safety net: True means pause before submit_decision runs, because a section 8 rule (A1-A4) applies and
+    the officer has not already signed off these figures through request_human_approval."""
     args = request.tool_call["args"]
-    total = float(args.get("compensation_eur") or 0) + float(args.get("care_eur") or 0)
-    return total >= 600  # TODO: A2, A3, A4
+    claim_id = str(args.get("claim_id") or "")
+    if not officer_rules(claim_id, args):
+        return False
+    found = _claim_id(claim_id)
+    sign_off = _signed_off(found) if found else None
+    return not (sign_off and _matches(sign_off, args))
 
 
 def build_agent(model=None, db_path: str | None = None):

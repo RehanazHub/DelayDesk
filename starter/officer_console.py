@@ -53,9 +53,18 @@ def review(agent, claim_id: str):
         resume = {"decisions": decisions}
     else:
         choice = ""
-        while choice not in ("yes", "no"):
-            choice = input("\nApprove payment? (yes/no): ").strip().lower()
-        resume = {"type": "answer", "approved": choice == "yes", "answer": input("Your note to the agent: ")}
+        signoff = isinstance(it.value, dict) and it.value.get("type") == "request_human_approval"
+        options = ("yes", "no", "edit") if signoff else ("yes", "no")
+        while choice not in options:
+            choice = input(f"\nApprove payment? ({'/'.join(options)}): ").strip().lower()
+        edited = {}
+        if choice == "edit":
+            for k in ("outcome", "reason", "compensation_eur", "care_eur"):
+                v = input(f"  {k} [{it.value['proposed_decision'].get(k)}]: ").strip()
+                if v:
+                    edited[k] = float(v) if k.endswith("_eur") else v
+        resume = {"type": "answer", "approved": choice != "no", "edited_payload": edited or None,
+                  "answer": input("Your note to the agent: ")}
     # TODO (must-have): when you edit or reject, ask for a one-line note and save it to the long-term store,
     # so the agent can use it on similar claims (Class 12 at 21:48, Class 13 at 1:13:05).
     result = agent.invoke(Command(resume=resume), config, version="v2")
