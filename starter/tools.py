@@ -16,6 +16,7 @@ import sqlite3
 import unicodedata
 from datetime import date, datetime, timezone
 from enum import Enum
+from math import asin, cos, radians, sin, sqrt
 from typing import TypedDict
 
 from langchain.chat_models import init_chat_model
@@ -778,6 +779,53 @@ def ask_officer(claim_id: str | None = None, delay_min: int | None = None, evide
     return OfficerAnswer(status="OK", comp_due=reply["approved"], officer_note=str(reply.get("answer") or ""), error=None)
 
 
+class CompensationResult(TypedDict):
+    status: str                # "OK" or "ERROR"
+    distance_km: float | None
+    per_passenger_eur: int     # after any reduction
+    reduction_applied: bool
+    total_comp_eur: int
+    error: str | None
+
+
+@tool
+def calculate_compensation(origin_coords: tuple[float, float] | None = None, dest_coords: tuple[float, float] | None = None,
+                           intra_eu: bool | None = None, delay_min: int | None = None,
+                           reroute_art7_2_reduction: bool = False, passenger_count: int | None = None,
+                           origin: str | None = None, destination: str | None = None) -> CompensationResult:
+    """EU261 cash compensation (handbook section 5). Give origin and destination as airport codes ("VIE") of the
+    booking's first origin and final destination (or their coordinates and intra_eu). intra_eu: both inside the EU, EEA or Switzerland. delay_min: arrival delay, if a delay claim.
+    reroute_art7_2_reduction: the replacement arrived within 2 h / 3 h / 4 h of the schedule (by distance band).
+    Only call this when compensation is due; the ticket price makes no difference."""
+    unknown = []
+    if origin or destination:
+        with open(os.path.join(DATA, "csv", "airports.csv"), encoding="utf-8", newline="") as fh:
+            airports = {r["iata"]: r for r in csv.DictReader(fh)}
+        ends = [airports.get((code or "").strip().upper()) for code in (origin, destination)]
+        unknown = [name for name, a in zip(("origin", "destination"), ends) if a is None]
+        if not unknown:
+            origin_coords, dest_coords = ((float(a["latitude"]), float(a["longitude"])) for a in ends)
+            intra_eu = all(a["country"] in EU261_COUNTRIES for a in ends)
+    bad = unknown + [name for name, c in (("origin_coords", origin_coords), ("dest_coords", dest_coords))
+           if not c or not (-90 <= c[0] <= 90 and -180 <= c[1] <= 180)]
+    if intra_eu is None:
+        bad.append("intra_eu")
+    if passenger_count is None or passenger_count < 1:
+        bad.append("passenger_count")
+    if bad:
+        return CompensationResult(status="ERROR", distance_km=None, per_passenger_eur=0, reduction_applied=False,
+                                  total_comp_eur=0, error=f"Please provide a valid {', '.join(bad)}")
+    (lat1, lon1), (lat2, lon2) = ((radians(a), radians(b)) for a, b in (origin_coords, dest_coords))
+    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+    distance = 2 * 6371 * asin(sqrt(h))
+    amount = 250 if distance <= 1500 else 400 if intra_eu or distance <= 3500 else 600
+    reduced = reroute_art7_2_reduction or (amount == 600 and delay_min is not None and 180 <= delay_min < 240)
+    if reduced:
+        amount //= 2
+    return CompensationResult(status="OK", distance_km=round(distance, 1), per_passenger_eur=amount,
+                              reduction_applied=reduced, total_comp_eur=amount * passenger_count, error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -804,4 +852,5 @@ TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_op
          check_prior_payouts,
          check_cancellation_notice,
          check_boarding, calculate_flight_delay,
-         ask_officer]
+         ask_officer,
+         calculate_compensation]
