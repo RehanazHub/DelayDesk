@@ -522,12 +522,12 @@ def _ledger_rows(pnr: str, flight: tuple[str, str]) -> list[dict]:
     legs = {(r["flight_no"], r["dep_date"]) for r in _csv_rows("segments", pnr)}
     found = []
     for payment in list_payments():
-        path = os.path.join(INBOX, f"{os.path.basename(payment['claim_id'])}.json")
-        if not os.path.exists(path):
+        claim_id = _claim_id(payment["claim_id"])
+        if claim_id is None:
             raise LookupError(f"Cannot tell which flight payment {payment['payment_id']} was for")
-        with open(path, encoding="utf-8") as fh:
+        with open(os.path.join(INBOX, f"{claim_id}.json"), encoding="utf-8") as fh:
             claim = json.load(fh)
-        if (claim.get("booking_reference") or "").strip().upper() != pnr:
+        if _clean_pnr(claim.get("booking_reference")) != pnr:
             continue
         claimed = {(_clean_flight_no(claim.get("flight_number")), d) for d in _possible_dates(claim.get("flight_date") or "")}
         # On a two-flight booking, skip only when the claim clearly names the other flight.
@@ -547,7 +547,7 @@ def check_prior_payouts(pnr: str | None = None, flight_number: str | None = None
         return PriorPayoutResult(status=status, prior_eu261_status=comp, prior_ticket_refund=refund,
                                  prior_care_paid_eur=round(care, 2), source_rows=list(rows), error=error)
 
-    pnr = (pnr or "").strip().upper()
+    pnr = _clean_pnr(pnr)
     fn = _clean_flight_no(flight_number)
     dates = _possible_dates((flight_date or "").strip())
     bad = [name for name, value in (("pnr", pnr), ("flight_number", fn)) if not value]
