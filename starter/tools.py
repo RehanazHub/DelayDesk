@@ -139,7 +139,7 @@ def verify_passenger(pnr: str | None = None, passenger_name: str | None = None) 
         return PassengerResult(status=status, passenger_ids=[], flight_number=None, flight_date=None,
                                ticket_type=None, source_row=None, error=error)
 
-    pnr = (pnr or "").strip().upper()
+    pnr = _clean_pnr(pnr)
     name = _clean_name(passenger_name or "")
     if not pnr:
         return failed("ERROR", "PNR is required and was not provided.")
