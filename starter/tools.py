@@ -859,7 +859,7 @@ def validate_bank_details(iban: str | None = None, swift: str | None = None) -> 
 
 class ReceiptFacts(BaseModel):
     """What one receipt says. Leave a field empty when the receipt does not say it."""
-    category: str | None = None        # "meal", "hotel", "transport" or "other"
+    category: Literal["meal", "hotel", "transport", "other"] | None = None
     total: float | None = None
     currency: str | None = None        # ISO code, e.g. "EUR"
     alcohol_total: float = 0           # sum of the alcoholic drink lines, in the receipt's currency
