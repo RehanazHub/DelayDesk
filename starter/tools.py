@@ -686,7 +686,7 @@ def check_boarding(pnr: str | None = None, passenger_id: str | None = None, flig
         return BoardingResult(status=status, boarded=boarding == "BOARDED", boarding_status=boarding,
                               source_row=row, error=error)
 
-    pnr = (pnr or "").strip().upper()
+    pnr = _clean_pnr(pnr)
     pax = (passenger_id or "").strip()
     fn = _clean_flight_no(flight_number)
     dates = _possible_dates((flight_date or "").strip())
