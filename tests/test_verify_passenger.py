@@ -1,5 +1,6 @@
 import csv
 import os
+import unicodedata
 
 import pytest
 
@@ -92,3 +93,14 @@ def test_connection_lists_both_flights():
 def _passengers(pnr):
     with open(os.path.join(DATA, "csv", "passengers.csv"), encoding="utf-8", newline="") as fh:
         return [r for r in csv.DictReader(fh) if r["pnr"] == pnr]
+
+
+@pytest.mark.parametrize("change", [lambda n: unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode(),
+                                    lambda n: unicodedata.normalize("NFD", n), str.upper])
+def test_accents_do_not_matter(change):
+    with open(os.path.join(DATA, "csv", "passengers.csv"), encoding="utf-8", newline="") as fh:
+        everyone = list(csv.DictReader(fh))
+    person = next(r for r in everyone if r["last_name"] == "Fernández"
+                  and sum(x["pnr"] == r["pnr"] for x in everyone) == 1)
+    result = verify(pnr=person["pnr"], passenger_name=change(f"{person['first_name']} {person['last_name']}"))
+    assert (result["status"], result["source_row"]) == ("MATCH", person)

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sqlite3
+import unicodedata
 from datetime import date, datetime, timezone
 from enum import Enum
 from typing import TypedDict
@@ -104,8 +105,10 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
 
 
 def _clean_name(name: str) -> str:
-    """Trim, collapse repeated spaces and ignore case."""
-    return " ".join(name.split()).casefold()
+    """Trim, collapse repeated spaces, ignore case and accents, so "Fernandez" matches "Fernández"."""
+    split = unicodedata.normalize("NFKD", " ".join(name.split()).casefold())
+    plain = "".join(c for c in split if not unicodedata.combining(c))
+    return plain.translate(str.maketrans({"ı": "i", "ø": "o", "ł": "l", "đ": "d"}))  # letters NFKD leaves alone
 
 
 def _same_person(typed: str, first: str, last: str) -> bool:
@@ -298,7 +301,7 @@ def verify_flight_info_matches_booking(pnr: str | None = None, flight_number: st
         return {"status": status, "reason_code": reason_code, "booked_flight_number": row and row["flight_no"],
                 "booked_flight_date": row and row["dep_date"], "source_row": row, "message": message}
 
-    pnr = (pnr or "").strip().upper()
+    pnr = _clean_pnr(pnr)
     fn = _clean_flight_no(flight_number)
     typed = (flight_date or "").strip()
     dates = _possible_dates(typed)
