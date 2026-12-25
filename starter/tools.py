@@ -14,6 +14,7 @@ import os
 import re
 import sqlite3
 from datetime import date, datetime, timezone
+from enum import Enum
 from typing import TypedDict
 
 from langchain.chat_models import init_chat_model
@@ -350,6 +351,34 @@ def check_poa(claim_id: str) -> PoaResult:
     return result(f"Please send a corrected power of attorney: {'; '.join(gaps)}.")
 
 
+class TicketType(Enum):
+    REVENUE = "REVENUE"
+    AWARD = "AWARD"
+    STAFF_ID90 = "STAFF_ID90"
+
+
+class StaffTicketResult(TypedDict):
+    status: str              # "OK" or "ERROR" (ERROR: not checked, so not a refusal)
+    is_staff_ticket: bool    # False on ERROR
+    reason_code: str         # "NONE" or "STAFF_TICKET"
+    error: str | None
+
+
+@tool
+def check_staff_ticket(ticket_type: str | None = None) -> StaffTicketResult:
+    """Is this a staff or industry ticket (STAFF_ID90), which EU261 does not cover? Award tickets are covered.
+    Take ticket_type from the booking (verify_passenger or find_booking), not from the claim.
+    status "ERROR" means the type is missing or unknown: do not treat the ticket as eligible."""
+    try:
+        kind = TicketType((ticket_type or "").strip().upper())
+    except ValueError:
+        allowed = ", ".join(t.value for t in TicketType)
+        return StaffTicketResult(status="ERROR", is_staff_ticket=False, reason_code="NONE",
+                                 error=f"Missing or unknown ticket_type (expected one of {allowed})")
+    staff = kind is TicketType.STAFF_ID90
+    return StaffTicketResult(status="OK", is_staff_ticket=staff, reason_code="STAFF_TICKET" if staff else "NONE", error=None)
+
+
 # ------------------------------------------------------------------ yours to build
 # Suggested set. Rename, merge or split them as you see fit, but keep the money-moving tools separate.
 #
@@ -373,4 +402,5 @@ def check_poa(claim_id: str) -> PoaResult:
 TOOLS = [get_claim, find_booking, get_flight, verify_passenger, verify_flight_operated,
          verify_flight_info_matches_booking,
          check_time_limit,
-         check_poa]
+         check_poa,
+         check_staff_ticket]
