@@ -641,7 +641,15 @@ def check_cancellation_notice(pnr: str | None = None, flight_number: str | None 
         if f is None or not f["off_block_utc"] or not f["first_door_open_utc"]:
             return result("ERROR", f"No actual times for replacement flight {new['new_flight']} on {new['new_date']}")
         early = int((times["sched_dep_utc"] - _utc(f["off_block_utc"])).total_seconds() / 60)
-        late = int((_utc(f["first_door_open_utc"]) - times["sched_arr_utc"]).total_seconds() / 60)
+        legs = _journey(pnr, day)
+        arrived = f
+        if len(legs) > 1 and f.get("destination", legs[-1].get("destination")) != legs[-1].get("destination"):
+            # The replacement only reaches a connecting airport: take what brought them to the end.
+            arrived = (_replacement_arrival(pnr, legs, _flight_row)
+                       or _flight_row(legs[-1]["flight_no"], legs[-1]["dep_date"]))
+            if arrived is None or not arrived["first_door_open_utc"]:
+                return result("ERROR", "No actual arrival at the final destination")
+        late = int((_utc(arrived["first_door_open_utc"]) - times["sched_arr_utc"]).total_seconds() / 60)
 
     if notice >= 14:
         reason = "CANCELLATION_NOTICE_14D"
@@ -1037,6 +1045,30 @@ def _window(sched_dep_utc: str | None, actual_off_block_utc: str | None) -> tupl
 def _utc(text: str | None) -> datetime:
     moment = datetime.fromisoformat((text or "").strip().replace("Z", "+00:00"))
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def _journey(pnr: str, day: str) -> list[dict]:
+    """The booking's flights that travel together: within a day of the given date, in order."""
+    return [s for s in sorted(_csv_rows("segments", pnr), key=lambda s: int(s.get("seg_no") or 0))
+            if abs((date.fromisoformat(s["dep_date"]) - date.fromisoformat(day)).days) <= 1]
+
+
+def _replacement_arrival(pnr: str, legs: list[dict], flight) -> dict | None:
+    """The replacement flight that brought the passenger to the journey's final destination, if any.
+    A replacement that only reaches a connecting airport is not the arrival. flight: how to look a flight up."""
+    if not legs:
+        return None
+    destination = legs[-1].get("destination")
+    booked = {(s["flight_no"], s["dep_date"]) for s in legs}
+    found = []
+    for row in _csv_rows("reaccommodation", pnr):
+        if row.get("orig_flight") and (row["orig_flight"], row.get("orig_date")) not in booked:
+            continue
+        f = flight(row["new_flight"], row["new_date"])
+        # Only a connection has an in-between airport, where a replacement can stop short of the destination.
+        if f and f["first_door_open_utc"] and (len(legs) == 1 or f.get("destination", destination) == destination):
+            found.append(f)
+    return max(found, key=lambda f: _utc(f["first_door_open_utc"]), default=None)
 
 
 def _flight(flight_number: str, day: str) -> dict | None:
@@ -1873,6 +1905,13 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
             if boarding["status"] != "FOUND":
                 _ask(f"The boarding record of passenger {pax} is unclear: {boarding.get('error') or 'no record'}")
             statuses[pax] = boarding["boarding_status"]
+            for leg in legs[1:]:
+                if statuses[pax] != "BOARDED":
+                    break
+                onward = check_boarding.invoke({"pnr": pnr, "passenger_id": pax, "flight_number": leg["flight_no"],
+                                                "flight_date": leg["dep_date"]})
+                if onward.get("boarding_status") in ("INVOLUNTARY", "VOLUNTARY", "DOCS"):
+                    statuses[pax] = onward["boarding_status"]
         refusals = {"VOLUNTARY": "VOLUNTARY_DENIED_BOARDING", "DOCS": "DENIED_BOARDING_DOCUMENTS",
                     "NOT_PRESENTED": "NOT_PRESENTED", "NOT_ON_FLIGHT": "NOT_ON_FLIGHT"}
         eligible = [p for p in people if statuses[p] not in refusals]
@@ -1890,16 +1929,16 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
     delay_min, rerouted, cause = None, False, {"ec_proven": False, "ec_reason": None}
     if denied:
         event, eligible_reason = "DENIED_BOARDING", "ELIGIBLE_DENIED_BOARDING"
-        new = next((r for r in _csv_rows("reaccommodation", pnr) if r["reason"] == "DENIED_BOARDING"), None)
-        replacement = new and _flight(new["new_flight"], new["new_date"])
-        if replacement and replacement["first_door_open_utc"]:
+        replacement = _replacement_arrival(pnr, legs, _flight)
+        if replacement:
             late = _minutes_after(replacement["first_door_open_utc"], flights[(last["flight_no"], last["dep_date"])]["sched_arr_utc"])
             rerouted = late <= band
     elif cancelled:
         eligible_reason = "ELIGIBLE_CANCELLATION"
         notice = _checked(check_cancellation_notice.invoke(
             {"pnr": pnr, "flight_number": disrupted[0], "flight_date": disrupted[1],
-             "sched_dep_utc": record["sched_dep_utc"], "sched_arr_utc": record["sched_arr_utc"]}), "The cancellation notice")
+             "sched_dep_utc": record["sched_dep_utc"],
+             "sched_arr_utc": flights[(last["flight_no"], last["dep_date"])]["sched_arr_utc"]}), "The cancellation notice")
         if notice["status"] != "FOUND":
             _ask("No cancellation notice is on record for this flight.")
         steps.append(f"Cancelled, notice {notice['notice_days']} days before departure")
@@ -1910,8 +1949,7 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
         eligible_reason = "ELIGIBLE_DELAY"
         final = flights[(last["flight_no"], last["dep_date"])]
         arrival = final["first_door_open_utc"]
-        new = next((r for r in _csv_rows("reaccommodation", pnr) if r["reason"] == "MISSED_CONNECTION"), None)
-        replacement = new and _flight(new["new_flight"], new["new_date"])
+        replacement = _replacement_arrival(pnr, legs, _flight)
         if replacement:
             arrival = replacement["first_door_open_utc"]
         measured_delay = _checked(calculate_flight_delay.invoke(
