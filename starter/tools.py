@@ -172,7 +172,7 @@ def verify_passenger(pnr: str | None = None, passenger_name: str | None = None) 
 
 
 def _clean_flight_no(flight_no: str | None) -> str:
-    return " ".join((flight_no or "").upper().replace("CVR", "CVR ").split())
+    return " ".join(re.sub(r"CVR[-_]*", "CVR ", (flight_no or "").upper()).split())
 
 
 def _utc(text: str) -> datetime:
