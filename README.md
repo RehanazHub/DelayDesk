@@ -17,6 +17,35 @@
 
 <br>
 
+## Run this submission
+
+**Demo video:** _link to be added_
+
+See [REPORT](submission/REPORT.md), [ARCHITECTURE](submission/ARCHITECTURE.md) and [restart proof](submission/restart.md).
+
+**Setup** (Python 3.11 or newer)
+
+```bash
+git clone https://github.com/RehanazHub/DelayDesk.git
+cd DelayDesk
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=...                        # your own key; never commit it
+export DELAYDESK_MODEL=anthropic:claude-haiku-5-5   # the model used for the submitted run
+```
+
+**Run all 60 claims** (one command; a scripted officer answers, and it uses API credit)
+
+```bash
+DELAYDESK_RUN=mine python -m starter.run_batch
+```
+
+**Score it:** `python harness/score.py runs/mine`
+
+Use a new run name for each clean run. The submitted results are in `runs/final/`.
+
+<br>
+
 ## Watch the walkthrough first
 
 <div align="center">
