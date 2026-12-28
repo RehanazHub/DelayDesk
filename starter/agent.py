@@ -20,7 +20,7 @@ import os
 import sqlite3
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware
+from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware, wrap_model_call
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -130,6 +130,12 @@ def needs_officer(request) -> bool:
     return not (sign_off and _matches(sign_off, args))
 
 
+@wrap_model_call
+def one_tool_at_a_time(request, handler):
+    """Steps depend on each other (the letter needs the payment), so the model may not call several tools at once."""
+    return handler(request.override(model_settings={**request.model_settings, "parallel_tool_calls": False}))
+
+
 def build_agent(model=None, db_path: str | None = None):
     if not model:
         name = os.environ.get("DELAYDESK_MODEL", "openai:gpt-4.1-mini")
@@ -147,6 +153,7 @@ def build_agent(model=None, db_path: str | None = None):
                 # TODO: should issue_payment or send_letter also be gated? Decide and explain in your report.
             }),
             ModelCallLimitMiddleware(run_limit=40, exit_behavior="end"),
+            one_tool_at_a_time,
         ],
         checkpointer=checkpointer,
     )
