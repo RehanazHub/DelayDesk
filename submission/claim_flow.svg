@@ -110,7 +110,7 @@
 <text x="1380.5" y="596.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">STAFF_TICKET</text>
 <rect x="588" y="643" width="322" height="61" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
 <text x="749.0" y="661.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">5. Already paid?</text>
-<text x="749.0" y="680.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">SETTLED EU261_COMP payment</text>
+<text x="749.0" y="680.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">EU261_COMP payment, settled or pending,</text>
 <text x="749.0" y="698.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">for this booking and flight</text>
 <rect x="1241" y="647" width="279" height="53" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
 <text x="1380.5" y="670.0" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
@@ -182,7 +182,7 @@
 <text x="749.0" y="1630.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Add care: meals, hotel, transport (receipts needed)</text>
 <text x="749.0" y="1649.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Cancelled or involuntary denied boarding: always owed</text>
 <text x="749.0" y="1667.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Delay: only if DEPARTURE was 2h / 3h / 4h late</text>
-<text x="749.0" y="1685.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">SETTLED CARE already paid for this passenger and flight: no care</text>
+<text x="749.0" y="1685.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Care already paid for this passenger and flight is subtracted</text>
 <rect x="601" y="1724" width="296" height="55" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
 <text x="749.0" y="1757.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">What is payable?</text>
 <rect x="1250" y="1724" width="262" height="54" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
@@ -314,4 +314,10 @@
 <text x="30" y="310" font-size="15" fill="#0f766e" text-anchor="start" font-weight="400">Steps 1 to 11, in code.</text>
 <text x="30" y="329" font-size="15" fill="#0f766e" text-anchor="start" font-weight="400">Decides only: pays nothing.</text>
 <path d="M241,2345 L480,2345 L480,2258 L566,2258" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a0)"/>
+<path d="M935,205H1108" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<text x="1022" y="196" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Last flight</text>
+<text x="1022" y="226" font-size="15" fill="#222" text-anchor="middle" font-weight="700">not landed yet</text>
+<rect x="1110" y="166" width="420" height="80" rx="12" fill="#ddebfa" stroke="#2f6cb0" stroke-width="2.5"/>
+<text x="1320" y="198" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Ask to file again later</text>
+<text x="1320" y="222" font-size="15" fill="#222" text-anchor="middle" font-weight="400">No officer, no payment, no decision</text>
 </svg>

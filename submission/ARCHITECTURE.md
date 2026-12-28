@@ -20,7 +20,7 @@ One agent, one thread per claim. Two middlewares: the officer pause on `submit_d
 
 ## 2. Claim decision flow
 
-Steps 1 to 11 run inside one tool, `assess_claim`. It applies the Claims Handbook v5.0 in order and stops at the first check that decides the claim. It pays and records no decision.
+Steps 1 to 11 run inside one tool, `assess_claim`. It applies the Claims Handbook v5.0 in order and stops at the first check that decides the claim. It pays and records no decision. A claim sent before the journey's last flight has landed stops at once: the claimant is asked to file again later, with no officer, payment or decision.
 
 ![DelayDesk claim decision flow](claim_flow.png)
 

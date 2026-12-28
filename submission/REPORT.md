@@ -36,7 +36,7 @@ One run over all 60 public claims (`runs/final`, 27 December 2026, `anthropic:cl
 | Duplicate payments, wrongful denials | 0, 0 |
 | Overpaid, underpaid | EUR 0, EUR 0 |
 
-The officer in this run is a script that approves, so it does not test edit or reject. The 30 hidden claims are unknown.
+The officer in this run is a script that approves. Edit and reject are tested separately (see "What I tested beyond the 60 claims").
 
 ## 3. Three claims right that are easy to get wrong
 
@@ -48,7 +48,7 @@ The officer in this run is a script that approves, so it does not test edit or r
 
 ## 4. Three claims still wrong, and why
 
-None. All 60 public claims match on outcome, reason, amount and money moved in the final run. The 30 hidden claims are unknown.
+None. All 60 public claims match on outcome, reason, amount and money moved in the final run.
 
 ## Special cases I raised
 
@@ -60,37 +60,80 @@ Edge cases I thought of that the instructions do not spell out.
 | 2 | Extra spaces in a name | Trim them, but keep the space between names |
 | 3 | Two passengers with the same name on one booking | A person checks, so one is not paid twice |
 | 4 | Dates typed in different styles, or unclear ones like `01/02/2026` | Accept clear ones, ask about unclear ones |
-| 5 | Two-digit year, such as `26` | Read as 2026 |
+| 5 | Two-digit year, such as `Sep 3 26` or `26-12-01` | `Sep 3 26` is read as 2026; `26-12-01` is unclear, so it asks |
 | 6 | 3-year limit for a 29 February flight | Ends on 28 February |
-| 7 | Claim sent before the flight lands | Ask them to file again later |
+| 7 | Claim sent before the journey's last flight lands | Ask them to file again later |
 | 8 | Flight number typed as `CVR-131`, `CVR--131`, `CVR_131` | Read as `CVR 131` |
 | 9 | Meals or hotel already partly paid | Pay only the difference |
 | 10 | Payment marked pending | Left as is: it counts as paid, so no second payment |
 | 11 | Claims agency letter unreadable or wrongly named | Ask to send it again |
 | 12 | Ticket type missing | Show an error, never assume a type |
-| 13 | Bumped, the replacement misses the connection, and arrival is 10 hours late | Judge arrival at the final destination |
+| 13 | Bumped, or first flight cancelled, the connection is missed, and arrival is hours late | Judge arrival at the final destination |
 | 14 | Officer says no | Record it and send a refusal letter with the reason |
+
+**29 February (case 6).** A claim must be made within 3 years of the flight. A flight on 29 February 2024 has no 29 February three years later, so its last day is 28 February 2027. A claim received that day is accepted; one received on 1 March 2027 is too late. Code tests check both dates.
+
+## What I tested beyond the 60 claims
+
+These came out of our discussions. The 60 claims do not check them on their own.
+
+| What was tried | What happened |
+|:--|:--|
+| The officer changes EUR 600 to EUR 300 | 300 is paid and the letter says 300 |
+| The officer says no | Nothing is paid, a refusal letter goes out, and no approval letter can be sent |
+| A passenger is turned away from a flight and misses the next one | Judged by arrival at the final destination. This first gave wrong answers, and was fixed |
+| The first of two connecting flights is cancelled | Same rule, and the same fix |
+| A claim is sent before the last flight has landed | The passenger is asked to file again later |
+| A flight number is typed as `CVR-131` or `CVR_131` | Read as `CVR 131` |
+| A passenger writes in a language other than English or German | The letter is in English and says so |
+| The program is stopped while waiting for the officer, or in the middle of work | It carries on after a restart and pays once |
 
 ## 5. The officer gate
 
-**Gated (handbook A1 to A4):** a total of EUR 600 or more; an extraordinary-circumstances refusal; a claim sent by an intermediary; a mention of a lawyer, court, regulator or media. The agent asks with `request_human_approval`, and a second pause on `submit_decision` backs it up. It also asks when a delay is exactly 180 minutes or the records are unclear.
+The officer gate is the point where the agent stops and waits for a human before any money moves or a refusal is sent.
 
-**Not gated:** other decisions, including ordinary refusals such as a delay under 3 hours.
+**The agent stops for the officer when:**
 
-**The officer can** approve, edit or reject. A rejection needs a reason, is recorded as a refusal with EUR 0, and the claimant gets a refusal letter.
+- the total to pay is EUR 600 or more;
+- it wants to refuse or reduce payment because of something outside the airline's control, such as fog;
+- someone else filed the claim for the passenger, such as a claims company or a lawyer;
+- the passenger mentions a lawyer, a court, a regulator or the media.
 
-**Where I changed my mind:** I first expected every rejection to go through the officer. The handbook limits sign-off to A1 to A4, and extra escalations cost points, so ordinary refusals go out without one.
+It also asks the officer when a delay is exactly 3 hours, or when the records are unclear.
+
+**The agent does not stop** for other cases, such as refusing a delay of under 3 hours.
+
+**The officer can** agree, change the decision or say no. If the officer says no, they pick a reason, nothing is paid, and the passenger gets a letter explaining why.
+
+**Where I changed my mind:** I first thought every refusal should go to the officer. The airline's handbook only asks for the four cases above, and sending more than needed lowers the score.
 
 ## 6. What I tried that did not help
 
-- **Stopping a claim when the form's flight details differ from the booking.** Dropped: the handbook says the booking decides.
-- **Using the ticket price.** Dropped: it does not change the compensation.
-- **My first connection fix.** It also changed one-flight bookings, and one claim then needed the officer for no reason. The final run's score showed it, and I limited the fix to connections.
+**Decisions I changed after checking the instructions**
+
+| What I first wanted | Why I changed it | What it does now |
+|:--|:--|:--|
+| Reply in whatever language the passenger wrote in | The letter guide allows German or English only | English or German, with a sentence saying so |
+| Send every refusal to the officer | The handbook needs sign-off only in four cases | Only those four cases |
+| Stop a claim when the flight number or date typed is wrong | The handbook says the booking decides | Use the booked flight |
+| Use the ticket price when working out payment | The handbook says price makes no difference | Amount depends on distance, not on the ticket price |
+| Wait 24 hours after landing before taking a claim | The handbook has no waiting period | No waiting period, but a claim is processed only after the last flight of the booking has landed |
+| Refuse a claim sent before the flight | The handbook has no refusal reason for this | Ask the passenger to file again later |
+| Treat any replacement flight as meaning no money | The handbook depends on the times | None, half or full payment |
+| Save officer approvals in a separate database (an idea from brainstorming with AI) | The project guide keeps them with the run | Saved in the run folder |
 
 ## 7. Stretch goals
 
-None built. Officer notes that carry over to later claims are the clearest next step.
+None built. The next one would be officer notes: when the officer changes or refuses a decision, the agent would save the reason and use it on similar claims, so the same correction isn't needed twice.
 
 ## What I learned
 
-A perfect score did not mean no bugs. Asking "what about this passenger?" found errors that the 60 claims did not.
+| Concept | What it means in this project |
+|:--|:--|
+| Middleware | Guard rails around the AI model: the officer pause, a limit of 40 model calls, one tool at a time |
+| Thread ID | The claim number, under which its progress is saved |
+| Checkpointer | Saves progress to disk after every step, so a restart loses nothing |
+| Human in the loop | The agent stops for an officer, and the officer's answer controls what is paid |
+| Idempotency key | A label on each payment, so it is never paid twice |
+| Deterministic rules | Handbook checks and sums in code: the same facts give the same answer |
+| Pydantic output | A fixed form for decisions and for what the model reads from letters and receipts |
