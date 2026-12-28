@@ -92,7 +92,7 @@ def get_flight(flight_no: str, dep_date_local: str) -> dict:
     departure_delay_min (off-block vs scheduled departure) and arrival_delay_at_door_min (first door open vs scheduled
     arrival: the arrival time EU261 uses). touchdown_delay_min is included only so you can see why it must NOT be used.
     Returns {"found": false} when there is no ops record (the archive starts in January 2025)."""
-    fn = " ".join(flight_no.upper().replace("CVR", "CVR ").split())
+    fn = _clean_flight_no(flight_no)
     f = _db("ops").execute("select * from flights where flight_no = ? and dep_date_local = ?", (fn, dep_date_local)).fetchone()
     if f is None:
         return {"found": False, "flight_no": fn, "dep_date_local": dep_date_local}
@@ -1594,7 +1594,10 @@ def _send_too_early(claim_id: str) -> LetterResult:
     pnr = _clean_pnr(claim.get("booking_reference"))
     person = (claim.get("passengers") or [{}])[0]
     name = f"{person.get('first_name', '')} {person.get('last_name', '')}".strip()
-    to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None)
+    known = any(verify_passenger.invoke(
+        {"pnr": pnr, "passenger_name": f"{p.get('first_name', '')} {p.get('last_name', '')}".strip()})["status"]
+        in ("MATCH", "DUPLICATE") for p in claim.get("passengers") or [])
+    to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None) if known else None
     to = to or f"claimant of {claim_id} (reply by {claim.get('channel') or 'the channel used'})"
     language = (claim.get("language") or "en").lower()
     if language == "de":
@@ -1802,6 +1805,25 @@ _TOO_EARLY = {
 }
 
 
+def _not_landed(pnr: str, day: str, received_utc: str | None) -> str | None:
+    """What to tell a claimant who wrote before the journey was over; None once its outcome is known."""
+    legs = _journey(pnr, day)
+    if not legs or not received_utc:
+        return None
+    f = _replacement_arrival(pnr, legs, _flight) or _flight(legs[-1]["flight_no"], legs[-1]["dep_date"])
+    if f is None:
+        return None
+    cancelled = f["status"] == "CANCELLED"
+    known = f["cancel_decided_utc"] if cancelled else f["first_door_open_utc"]
+    try:
+        if known and _utc(received_utc) >= _utc(known):
+            return None
+    except ValueError:
+        return None  # an unreadable time is reported by the checks that follow
+    landed, undecided = _TOO_EARLY
+    return undecided if cancelled else landed
+
+
 def _minutes_after(later: str, earlier: str) -> int:
     return int((_utc(later) - _utc(earlier)).total_seconds() // 60)
 
@@ -1852,6 +1874,12 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
     segments = sorted(_csv_rows("segments", pnr), key=lambda s: int(s["seg_no"]))
     claimed = _booked_flight(claim)
     flight_date = claimed[1] if claimed else claim.get("flight_date")
+
+    # Nothing is processed until the journey's last flight has landed (or its cancellation is decided).
+    waiting = claimed and _not_landed(pnr, claimed[1], claim.get("received_utc"))
+    if waiting:
+        steps.append("The claim was sent before the last flight of the journey had landed")
+        raise _Stop("TOO_EARLY", question=waiting)
 
     # 1. time limit, 2. power of attorney
     limit = _checked(check_time_limit.invoke({"flight_date": flight_date, "received_utc": claim.get("received_utc")}),
