@@ -1461,8 +1461,14 @@ _EXTRAORDINARY = {
 PARTNER_EMAIL = "customer.relations@tejaswi-air.example"
 
 
+def _in_english(body: str) -> str:
+    """The letter guide: German or English only; anyone else gets English and one sentence saying so."""
+    greeting, rest = body.split("\n\n", 1)
+    return f"{greeting}\n\nWe are replying in English, as we write our letters in English or German.\n\n{rest}"
+
+
 def _translate(subject: str, body: str, language: str) -> tuple[str, str]:
-    """For languages without fixed wording, the model translates the finished English letter."""
+    """For a German letter with an extra English sentence, the model translates the whole letter."""
     class Letter(BaseModel):
         subject: str
         body: str
@@ -1559,18 +1565,7 @@ def send_denial_letter(claim_id: str | None = None, reason_code: str | None = No
     language = (claim.get("language") or "en").lower()
     subject, body = _refusal_text(found, claim, decision, flight, article, german=language == "de")
     if language not in ("en", "de"):
-        # Nothing with a number or address may be lost or changed in translation.
-        must_keep = [found, flight[0].split()[-1], "www.apf.gv.at", "261/2004", *re.findall(r"\d+(?:\.\d+)?", article)]
-        must_keep += [f"{float(decision['care_eur']):.2f}"] if float(decision.get("care_eur") or 0) > 0 else []
-        must_keep += [PARTNER_EMAIL] if reason == "OPERATED_BY_PARTNER" else []
-        try:
-            subject, body = _translate(subject, body, language)
-        except Exception as exc:
-            return failed(f"Could not translate the letter ({type(exc).__name__}). Nothing was sent.")
-        lost = [m for m in must_keep if m not in f"{subject}\n{body}".replace(",", ".")
-                and m not in f"{subject}\n{body}"]
-        if lost:
-            return failed(f"The translation lost {', '.join(lost)}. Nothing was sent.")
+        body = _in_english(body)
     letter = send_letter(found, to, subject, body)
     return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
 
@@ -1637,7 +1632,9 @@ def send_need_info_letter(claim_id: str | None = None, reason_code: str | None =
     subject = (f"Ihre Anfrage {found}: wir benötigen noch eine Angabe" if german else
                f"Your claim {found}: we need one more thing")
     body = "\n\n".join(lines)
-    if language != "en" and not german:
+    if language not in ("en", "de"):
+        body = _in_english(body)
+    if language == "de" and not german:
         try:
             subject, body = _translate(subject, body, language)
         except Exception as exc:
@@ -1732,15 +1729,7 @@ def send_approval_letter(claim_id: str | None = None) -> LetterResult:
                   "Kind regards,\nPassenger Claims Unit, Corvia Airways"]
     body = "\n\n".join(lines)
     if language not in ("en", "de"):
-        try:
-            subject, body = _translate(subject, body, language)
-        except Exception as exc:
-            return failed(f"Could not translate the letter ({type(exc).__name__}). Nothing was sent.")
-        text = f"{subject}\n{body}"
-        must_keep = [found, flight[0].split()[-1], "261/2004", share, f"{total:.2f}", last4]
-        lost = [m for m in must_keep if m not in text and m not in text.replace(",", ".")]
-        if lost:
-            return failed(f"The translation lost {', '.join(lost)}. Nothing was sent.")
+        body = _in_english(body)
     letter = send_letter(found, to, subject, body)
     return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
 

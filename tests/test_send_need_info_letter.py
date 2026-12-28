@@ -55,10 +55,10 @@ def test_extra_sentence_must_not_name_others(claim):
     assert send(prompt_message="Ask Hidden to sign.")["status"] == "ERROR" and claim.outbox() == []
 
 
-def test_other_languages_are_translated(claim, monkeypatch):
+def test_other_languages_get_english(claim):
     claim(language="es")
-    monkeypatch.setattr(tools, "_translate", lambda s, b, lang: (f"[{lang}] {s}", f"[{lang}] {b} 14"))
-    assert send()["body"].startswith("[es]")
+    body = send()["body"]
+    assert body.startswith("Dear ") and "We are replying in English" in body
 
 
 @pytest.mark.parametrize("reason", ["FLIGHT_INFO_MISMATCH", "DELAY_UNDER_3H", "", "INVALID_BANK_DETAILS"])

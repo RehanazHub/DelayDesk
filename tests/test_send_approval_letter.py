@@ -50,7 +50,6 @@ def test_not_sent(claim, case):
     assert send()["status"] == "ERROR" and claim.outbox() == []
 
 
-def test_translation_must_keep_the_amounts(claim, monkeypatch):
+def test_other_languages_get_english(claim):
     claim(language="it")
-    monkeypatch.setattr(tools, "_translate", lambda s, b, lang: ("x", "senza numeri"))
-    assert send()["status"] == "ERROR" and claim.outbox() == []
+    assert "We are replying in English" in send()["body"]

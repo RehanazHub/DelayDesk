@@ -55,17 +55,10 @@ def test_partner_letter_gives_their_address(claim):
     assert send("OPERATED_BY_PARTNER", partner_claims_email="x@y.z")["status"] == "ERROR"
 
 
-def test_other_languages_are_translated(claim, monkeypatch):
+def test_other_languages_get_english(claim):
     claim(language="it")
-    monkeypatch.setattr(tools, "_translate", lambda s, b, lang: (f"[{lang}] {s}", f"[{lang}] {b}"))
-    assert send()["body"].startswith("[it]")
-
-
-@pytest.mark.parametrize("translation", [lambda s, b, lang: ("x", "lettera senza numeri"), lambda s, b, lang: 1 / 0])
-def test_bad_translation_is_not_sent(claim, monkeypatch, translation):
-    claim(language="sv")
-    monkeypatch.setattr(tools, "_translate", translation)
-    assert send()["status"] == "ERROR" and claim.outbox() == []
+    body = send()["body"]
+    assert body.startswith("Dear ") and "We are replying in English" in body
 
 
 @pytest.mark.parametrize("reason,article", [("", "Article 1"), ("MISSING_POA", "Article 1"), ("DELAY_UNDER_3H", ""),
