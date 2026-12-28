@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1583" height="2450" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="a0" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L11,5.5L0,11z" fill="#555"/></marker><marker id="a1" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L11,5.5L0,11z" fill="#a37100"/></marker><marker id="a2" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L11,5.5L0,11z" fill="#b03a32"/></marker></defs>
+<text x="50" y="44" font-size="29" fill="#222" text-anchor="start" font-weight="700">DelayDesk claim decision flow (Claims Handbook v5.0)</text>
+<rect x="50" y="64" width="19" height="19" rx="4" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="77" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">Question or step</text>
+<rect x="226" y="64" width="19" height="19" rx="4" fill="#dcf3e3" stroke="#2f7d4f" stroke-width="2"/>
+<text x="253" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">Money due</text>
+<rect x="353" y="64" width="19" height="19" rx="4" fill="#fdefc8" stroke="#a37100" stroke-width="2"/>
+<text x="380" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">No compensation, care still possible</text>
+<rect x="671" y="64" width="19" height="19" rx="4" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="698" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">Denied</text>
+<rect x="776" y="64" width="19" height="19" rx="4" fill="#ddebfa" stroke="#2f6cb0" stroke-width="2"/>
+<text x="803" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">Ask claimant for information</text>
+<rect x="1038" y="64" width="19" height="19" rx="4" fill="#e8e2fa" stroke="#6a4bb5" stroke-width="2"/>
+<text x="1065" y="79" font-size="15" fill="#222" text-anchor="start" font-weight="400">Officer</text>
+<path d="M749,137V164" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,245V272" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,303H1240" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,333V365" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M601,396H528" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,426V458" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M601,488H528" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,518V550" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,581H1240" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,611V643" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,674H1240" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,704V735" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,766H1240" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,796V832" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M572,863H404V937" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M927,850H1381V918" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M927,876H1069V942" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,893V937" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M277,972H250" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M404,1007V1066" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1024V1087" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M1069,1003V1434" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M404,1122V1162" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M277,1229H250" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1143V1446" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M601,1486H250" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,1486H937" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M1069,1537V1642H995" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1703V1723" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M897,1751H1249" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1779V1825" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1887V1921" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M601,1949H511" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,1977V2032" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M584,2092H511" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,2152V2196" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M388,2142V2236H567" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M264,2092H139V2318" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M749,2274V2320" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M531,1094H549V1323H404" fill="none" stroke="#555" stroke-width="2.2"/>
+<path d="M404,1296V1406H749" fill="none" stroke="#555" stroke-width="2.2"/>
+<path d="M889,981H913V1212H749" fill="none" stroke="#555" stroke-width="2.2"/>
+<path d="M610,981H591V1360" fill="none" stroke="#555" stroke-width="2.2"/>
+<path d="M627,1115H591" fill="none" stroke="#555" stroke-width="2.2"/>
+<path d="M591,1360H413C413,1348 395,1348 395,1360H250" fill="none" stroke="#555" stroke-width="2.2" marker-end="url(#a0)"/>
+<path d="M46,972H25" fill="none" stroke="#a37100" stroke-width="2.2"/>
+<path d="M46,1229H25" fill="none" stroke="#a37100" stroke-width="2.2"/>
+<path d="M46,1360H25" fill="none" stroke="#a37100" stroke-width="2.2"/>
+<path d="M46,1486H25" fill="none" stroke="#a37100" stroke-width="2.2"/>
+<path d="M25,972V1642H503" fill="none" stroke="#a37100" stroke-width="2.2" marker-end="url(#a1)"/>
+<path d="M1520,303H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1520,581H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1520,674H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1520,766H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1516,972H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1520,1751H1549" fill="none" stroke="#b03a32" stroke-width="2.2"/>
+<path d="M1549,303V2092H915" fill="none" stroke="#b03a32" stroke-width="2.2" marker-end="url(#a2)"/>
+<marker id="b" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L11,5.5L0,11z" fill="#2f6cb0"/></marker>
+<path d="M281,396H256V2045H584" fill="none" stroke="#2f6cb0" stroke-width="2.4" stroke-dasharray="8 5" marker-end="url(#b)"/>
+<path d="M281,396H256" fill="none" stroke="#2f6cb0" stroke-width="2.4" stroke-dasharray="8 5"/>
+<path d="M281,488H256" fill="none" stroke="#2f6cb0" stroke-width="2.4" stroke-dasharray="8 5"/>
+<path d="M264,1949H256" fill="none" stroke="#2f6cb0" stroke-width="2.4" stroke-dasharray="8 5"/>
+<rect x="182.8" y="688" width="146.4" height="22" fill="#fff"/>
+<text x="256" y="705" font-size="15" fill="#222" text-anchor="middle" font-weight="700">NEED_INFO</text>
+<rect x="664" y="95" width="170" height="42" rx="9" fill="#333" stroke="#333" stroke-width="2"/>
+<text x="749.0" y="121.5" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">Claim JSON</text>
+<rect x="563" y="164" width="372" height="81" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="192.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Start from the booking (PNR)</text>
+<text x="749.0" y="211.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">A wrong flight number or date on the form</text>
+<text x="749.0" y="229.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">does not stop the claim</text>
+<rect x="601" y="273" width="296" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="299.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">1. Filed within 3 years</text>
+<text x="749.0" y="318.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">of the flight date?</text>
+<rect x="1241" y="276" width="279" height="54" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1380.5" y="299.5" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1380.5" y="318.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">TIME_LIMIT_EXPIRED</text>
+<rect x="601" y="366" width="296" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="392.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">2. Sent by an intermediary</text>
+<text x="749.0" y="411.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">with no power of attorney?</text>
+<rect x="281" y="369" width="246" height="54" rx="9" fill="#ddebfa" stroke="#2f6cb0" stroke-width="2"/>
+<text x="404.0" y="392.5" font-size="17" fill="#0f2c4d" text-anchor="middle" font-weight="700">NEED_INFO</text>
+<text x="404.0" y="411.5" font-size="15" fill="#0f2c4d" text-anchor="middle" font-weight="400">MISSING_POA</text>
+<rect x="601" y="458" width="296" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="475.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">3. PNR and name match?</text>
+<text x="749.0" y="494.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Exact full name, else last name</text>
+<text x="749.0" y="512.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">+ first 3 letters of first name</text>
+<rect x="281" y="462" width="246" height="53" rx="9" fill="#ddebfa" stroke="#2f6cb0" stroke-width="2"/>
+<text x="404.0" y="485.0" font-size="17" fill="#0f2c4d" text-anchor="middle" font-weight="700">NEED_INFO</text>
+<text x="404.0" y="504.0" font-size="15" fill="#0f2c4d" text-anchor="middle" font-weight="400">BOOKING_NOT_FOUND</text>
+<rect x="601" y="551" width="296" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="586.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">4. Staff ticket?</text>
+<rect x="1241" y="554" width="279" height="54" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1380.5" y="577.5" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1380.5" y="596.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">STAFF_TICKET</text>
+<rect x="588" y="643" width="322" height="61" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="661.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">5. Already paid?</text>
+<text x="749.0" y="680.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">SETTLED EU261_COMP payment</text>
+<text x="749.0" y="698.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">for this booking and flight</text>
+<rect x="1241" y="647" width="279" height="53" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1380.5" y="670.0" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1380.5" y="689.0" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">ALREADY_PAID</text>
+<rect x="601" y="736" width="296" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="771.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">6. Did Corvia operate the flight?</text>
+<rect x="1241" y="731" width="279" height="70" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1380.5" y="753.5" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1380.5" y="772.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">OPERATED_BY_PARTNER or</text>
+<text x="1380.5" y="790.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">NOT_IN_SCOPE</text>
+<rect x="572" y="833" width="355" height="60" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.5" y="859.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">7-8. What happened?</text>
+<text x="749.5" y="878.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Flight status, then boarding record</text>
+<rect x="277" y="938" width="254" height="69" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="404.0" y="960.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">How much notice?</text>
+<text x="404.0" y="979.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">From our FIRST</text>
+<text x="404.0" y="997.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">cancellation message</text>
+<rect x="46" y="937" width="203" height="71" rx="9" fill="#fdefc8" stroke="#a37100" stroke-width="2"/>
+<text x="147.5" y="960.0" font-size="17" fill="#3d2c00" text-anchor="middle" font-weight="700">No compensation</text>
+<text x="147.5" y="979.0" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">CANCELLATION_</text>
+<text x="147.5" y="997.0" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">NOTICE_14D</text>
+<rect x="610" y="938" width="279" height="86" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.5" y="959.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Arrival delay?</text>
+<text x="749.5" y="978.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">First door open minus scheduled</text>
+<text x="749.5" y="996.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">arrival at the final destination</text>
+<text x="749.5" y="1014.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">(missed connection: see note)</text>
+<rect x="942" y="942" width="254" height="61" rx="9" fill="#dcf3e3" stroke="#2f7d4f" stroke-width="2"/>
+<text x="1069.0" y="969.0" font-size="17" fill="#14351f" text-anchor="middle" font-weight="700">Compensation is due</text>
+<text x="1069.0" y="988.0" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">ELIGIBLE_DENIED_BOARDING</text>
+<rect x="1241" y="919" width="279" height="107" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1380.5" y="942.0" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1380.5" y="961.0" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">NOT_ON_FLIGHT</text>
+<text x="1380.5" y="979.0" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">VOLUNTARY_DENIED_BOARDING</text>
+<text x="1380.5" y="997.0" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">DENIED_BOARDING_DOCUMENTS</text>
+<text x="1380.5" y="1015.0" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">NOT_PRESENTED</text>
+<rect x="277" y="1067" width="254" height="55" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="404.0" y="1091.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Flew on a replacement flight?</text>
+<text x="404.0" y="1110.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">No includes a ticket refund</text>
+<rect x="627" y="1088" width="245" height="55" rx="9" fill="#e8e2fa" stroke="#6a4bb5" stroke-width="2"/>
+<text x="749.5" y="1112.0" font-size="17" fill="#2a1a5c" text-anchor="middle" font-weight="700">ask_officer</text>
+<text x="749.5" y="1131.0" font-size="15" fill="#2a1a5c" text-anchor="middle" font-weight="400">then assess_claim again</text>
+<rect x="277" y="1163" width="254" height="133" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="404.0" y="1199.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Close to original times?</text>
+<text x="404.0" y="1218.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">7 to 13 days: left up to 2h early</text>
+<text x="404.0" y="1236.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">AND arrived up to 4h late</text>
+<text x="404.0" y="1254.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Under 7 days: left up to 1h early</text>
+<text x="404.0" y="1272.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">AND arrived less than 2h late</text>
+<rect x="46" y="1194" width="203" height="71" rx="9" fill="#fdefc8" stroke="#a37100" stroke-width="2"/>
+<text x="147.5" y="1217.0" font-size="17" fill="#3d2c00" text-anchor="middle" font-weight="700">No compensation</text>
+<text x="147.5" y="1236.0" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">REROUTE_</text>
+<text x="147.5" y="1254.0" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">WITHIN_LIMITS</text>
+<rect x="46" y="1333" width="203" height="54" rx="9" fill="#fdefc8" stroke="#a37100" stroke-width="2"/>
+<text x="147.5" y="1356.5" font-size="17" fill="#3d2c00" text-anchor="middle" font-weight="700">No compensation</text>
+<text x="147.5" y="1375.5" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">DELAY_UNDER_3H</text>
+<rect x="601" y="1447" width="296" height="78" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="1473.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">9. Extraordinary cause, PROVEN?</text>
+<text x="749.0" y="1492.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Delay codes, OCC, ATFM, METAR,</text>
+<text x="749.0" y="1510.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">previous flights</text>
+<rect x="46" y="1451" width="203" height="70" rx="9" fill="#fdefc8" stroke="#a37100" stroke-width="2"/>
+<text x="147.5" y="1473.5" font-size="17" fill="#3d2c00" text-anchor="middle" font-weight="700">No compensation</text>
+<text x="147.5" y="1492.5" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">EXTRAORDINARY_*</text>
+<text x="147.5" y="1510.5" font-size="15" fill="#3d2c00" text-anchor="middle" font-weight="400">(officer rule A2)</text>
+<rect x="938" y="1435" width="262" height="102" rx="9" fill="#dcf3e3" stroke="#2f7d4f" stroke-width="2"/>
+<text x="1069.0" y="1464.5" font-size="17" fill="#14351f" text-anchor="middle" font-weight="700">10. Compensation</text>
+<text x="1069.0" y="1483.5" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">EUR 250 / 400 / 600 by distance</text>
+<text x="1069.0" y="1501.5" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">50% cut: long-haul 3 to 4h delay,</text>
+<text x="1069.0" y="1519.5" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">or rerouted within 2h / 3h / 4h</text>
+<rect x="505" y="1601" width="488" height="102" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="1630.5" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Add care: meals, hotel, transport (receipts needed)</text>
+<text x="749.0" y="1649.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Cancelled or involuntary denied boarding: always owed</text>
+<text x="749.0" y="1667.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Delay: only if DEPARTURE was 2h / 3h / 4h late</text>
+<text x="749.0" y="1685.5" font-size="15" fill="#222" text-anchor="middle" font-weight="400">SETTLED CARE already paid for this passenger and flight: no care</text>
+<rect x="601" y="1724" width="296" height="55" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="1757.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">What is payable?</text>
+<rect x="1250" y="1724" width="262" height="54" rx="9" fill="#fbe0dd" stroke="#b03a32" stroke-width="2"/>
+<text x="1381.0" y="1747.5" font-size="17" fill="#4d1410" text-anchor="middle" font-weight="700">DENY</text>
+<text x="1381.0" y="1766.5" font-size="15" fill="#4d1410" text-anchor="middle" font-weight="400">Nothing to pay</text>
+<rect x="567" y="1826" width="364" height="61" rx="9" fill="#dcf3e3" stroke="#2f7d4f" stroke-width="2"/>
+<text x="749.0" y="1853.0" font-size="17" fill="#14351f" text-anchor="middle" font-weight="700">PAY or CARE_ONLY</text>
+<text x="749.0" y="1872.0" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">PAY: compensation. CARE_ONLY: care costs only.</text>
+<rect x="601" y="1922" width="296" height="55" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="1955.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">11. Payout details valid?</text>
+<rect x="264" y="1923" width="246" height="53" rx="9" fill="#ddebfa" stroke="#2f6cb0" stroke-width="2"/>
+<text x="387.0" y="1946.0" font-size="17" fill="#0f2c4d" text-anchor="middle" font-weight="700">NEED_INFO</text>
+<text x="387.0" y="1965.0" font-size="15" fill="#0f2c4d" text-anchor="middle" font-weight="400">INVALID_BANK_DETAILS</text>
+<rect x="584" y="2033" width="330" height="119" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="2062.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">12. Any officer rule?</text>
+<text x="749.0" y="2081.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">A1: total is EUR 600 or more</text>
+<text x="749.0" y="2099.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">A2: extraordinary circumstances</text>
+<text x="749.0" y="2117.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">A3: sent by an intermediary</text>
+<text x="749.0" y="2135.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">A4: lawyer, court, regulator or media</text>
+<rect x="264" y="2062" width="246" height="80" rx="9" fill="#e8e2fa" stroke="#6a4bb5" stroke-width="2"/>
+<text x="387.0" y="2089.0" font-size="17" fill="#2a1a5c" text-anchor="middle" font-weight="700">Officer decides</text>
+<text x="387.0" y="2108.0" font-size="15" fill="#2a1a5c" text-anchor="middle" font-weight="400">request_human_approval, backed</text>
+<text x="387.0" y="2126" font-size="15" fill="#222" text-anchor="middle" font-weight="400">by the gate on submit_decision</text>
+<rect x="567" y="2197" width="364" height="77" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="749.0" y="2232.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Record the decision</text>
+<text x="749.0" y="2251.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">submit_decision (must match assess_claim)</text>
+<rect x="567" y="2321" width="364" height="119" rx="9" fill="#dcf3e3" stroke="#2f7d4f" stroke-width="2"/>
+<text x="749.0" y="2350.0" font-size="17" fill="#14351f" text-anchor="middle" font-weight="700">Act</text>
+<text x="749.0" y="2369.0" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">PAY: initiate_sepa_payout, then approval letter</text>
+<text x="749.0" y="2387.0" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">CARE_ONLY: pay care, then refusal letter</text>
+<text x="749.0" y="2405.0" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">DENY: refusal letter</text>
+<text x="749.0" y="2423" font-size="15" fill="#14351f" text-anchor="middle" font-weight="400">NEED_INFO: letter asking the claimant</text>
+<rect x="37" y="2319" width="204" height="70" rx="9" fill="#e8e2fa" stroke="#6a4bb5" stroke-width="2"/>
+<text x="139.0" y="2341.5" font-size="17" fill="#2a1a5c" text-anchor="middle" font-weight="700">Refused, nothing paid</text>
+<text x="139.0" y="2360.5" font-size="15" fill="#2a1a5c" text-anchor="middle" font-weight="400">Officer gives the reason</text>
+<text x="139.0" y="2378.5" font-size="13" fill="#2a1a5c" text-anchor="middle" font-weight="400">then a refusal letter</text>
+<rect x="1001" y="2207" width="519" height="141" rx="9" fill="#f5f5f0" stroke="#777" stroke-width="2"/>
+<text x="1260.5" y="2229.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">Notes</text>
+<text x="1260.5" y="2248.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Missed connections, same PNR: measure the replacement</text>
+<text x="1260.5" y="2266.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">flight to the final destination</text>
+<text x="1260.5" y="2284.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Separate bookings: judge the first one (SEPARATE_BOOKINGS)</text>
+<text x="1260.5" y="2302.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">NEED_INFO claims get the officer check too (blue line)</text>
+<rect x="1055.6" y="291" width="28.8" height="22" fill="#fff"/>
+<text x="1070" y="308" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="752.4" y="336" width="37.2" height="22" fill="#fff"/>
+<text x="771" y="353" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="545.4" y="382" width="37.2" height="22" fill="#fff"/>
+<text x="564" y="399" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="753.6" y="428" width="28.8" height="22" fill="#fff"/>
+<text x="768" y="445" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="549.6" y="475" width="28.8" height="22" fill="#fff"/>
+<text x="564" y="492" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="752.4" y="521" width="37.2" height="22" fill="#fff"/>
+<text x="771" y="538" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="1051.4" y="568" width="37.2" height="22" fill="#fff"/>
+<text x="1070" y="585" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="753.6" y="614" width="28.8" height="22" fill="#fff"/>
+<text x="768" y="631" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="1051.4" y="661" width="37.2" height="22" fill="#fff"/>
+<text x="1070" y="678" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="753.6" y="706" width="28.8" height="22" fill="#fff"/>
+<text x="768" y="723" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="1055.6" y="753" width="28.8" height="22" fill="#fff"/>
+<text x="1070" y="770" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="752.4" y="799" width="37.2" height="22" fill="#fff"/>
+<text x="771" y="816" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="440.2" y="849" width="87.60000000000001" height="22" fill="#fff"/>
+<text x="484" y="866" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Cancelled</text>
+<rect x="1101.4" y="837" width="121.2" height="22" fill="#fff"/>
+<text x="1162" y="854" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Anything else</text>
+<rect x="751.6" y="900" width="70.80000000000001" height="22" fill="#fff"/>
+<text x="787" y="917" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Boarded</text>
+<rect x="984.2" y="894" width="171.6" height="22" fill="#fff"/>
+<text x="1070" y="911" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Denied: INVOLUNTARY</text>
+<rect x="81.0" y="907" width="138.0" height="22" fill="#fff"/>
+<text x="150" y="924" font-size="15" fill="#222" text-anchor="middle" font-weight="700">14 days or more</text>
+<rect x="400.4" y="1020" width="121.2" height="22" fill="#fff"/>
+<text x="461" y="1037" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Under 14 days</text>
+<rect x="741.0" y="1037" width="138.0" height="22" fill="#fff"/>
+<text x="810" y="1054" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Exactly 180 min</text>
+<rect x="407.4" y="1126" width="37.2" height="22" fill="#fff"/>
+<text x="426" y="1143" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="534.6" y="1126" width="28.8" height="22" fill="#fff"/>
+<text x="549" y="1143" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="579.8" y="1146" width="146.4" height="22" fill="#fff"/>
+<text x="653" y="1163" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Officer: not due</text>
+<rect x="740.6" y="1173" width="112.80000000000001" height="22" fill="#fff"/>
+<text x="797" y="1190" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Officer: due</text>
+<rect x="856.6" y="1156" width="112.80000000000001" height="22" fill="#fff"/>
+<text x="913" y="1173" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Over 180 min</text>
+<rect x="980.0" y="1199" width="180.0" height="22" fill="#fff"/>
+<text x="1070" y="1216" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Skip the cause check</text>
+<rect x="244.4" y="1197" width="37.2" height="22" fill="#fff"/>
+<text x="263" y="1214" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="408.6" y="1296" width="28.8" height="22" fill="#fff"/>
+<text x="423" y="1313" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="588.4" y="1258" width="121.2" height="22" fill="#fff"/>
+<text x="649" y="1275" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Under 180 min</text>
+<rect x="469.4" y="1392" width="205.20000000000002" height="22" fill="#fff"/>
+<text x="572" y="1409" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Compensation may be due</text>
+<rect x="410.4" y="1473" width="37.2" height="22" fill="#fff"/>
+<text x="429" y="1490" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="902.6" y="1473" width="28.8" height="22" fill="#fff"/>
+<text x="917" y="1490" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="144.6" y="1628" width="322.8" height="22" fill="#fff"/>
+<text x="306" y="1645" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No compensation, but still check care</text>
+<rect x="1034.6" y="1738" width="70.80000000000001" height="22" fill="#fff"/>
+<text x="1070" y="1755" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Nothing</text>
+<rect x="750.2" y="1785" width="87.60000000000001" height="22" fill="#fff"/>
+<text x="794" y="1802" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Something</text>
+<rect x="540.6" y="1935" width="28.8" height="22" fill="#fff"/>
+<text x="555" y="1952" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="752.4" y="1988" width="37.2" height="22" fill="#fff"/>
+<text x="771" y="2005" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="528.4" y="2078" width="37.2" height="22" fill="#fff"/>
+<text x="547" y="2095" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Yes</text>
+<rect x="1055.4" y="2079" width="331.2" height="22" fill="#fff"/>
+<text x="1221" y="2096" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Denials are checked against A1 to A4 too</text>
+<rect x="753.6" y="2162" width="28.8" height="22" fill="#fff"/>
+<text x="768" y="2179" font-size="15" fill="#222" text-anchor="middle" font-weight="700">No</text>
+<rect x="107.8" y="2138" width="62.400000000000006" height="22" fill="#fff"/>
+<text x="139" y="2155" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Reject</text>
+<rect x="319.0" y="2168" width="138.0" height="22" fill="#fff"/>
+<text x="388" y="2185" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Approve or edit</text>
+<text x="1260.5" y="2320" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Several passengers: pay those who qualify</text>
+<text x="1260.5" y="2338" font-size="15" fill="#222" text-anchor="middle" font-weight="400">Unclear records or a repeated name: ask_officer</text>
+<rect x="12" y="254" width="1560" height="1736" rx="16" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="12 7"/>
+<text x="30" y="288" font-size="22" fill="#0f766e" text-anchor="start" font-weight="700">assess_claim</text>
+<text x="30" y="310" font-size="15" fill="#0f766e" text-anchor="start" font-weight="400">Steps 1 to 11, in code.</text>
+<text x="30" y="329" font-size="15" fill="#0f766e" text-anchor="start" font-weight="400">Decides only: pays nothing.</text>
+<path d="M241,2345 L480,2345 L480,2258 L566,2258" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a0)"/>
+</svg>
