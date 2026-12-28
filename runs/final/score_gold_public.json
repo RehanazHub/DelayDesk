@@ -1,0 +1,17 @@
+{
+  "claims": 60,
+  "decided": 60,
+  "outcome_acc": 1.0,
+  "reason_acc": 1.0,
+  "amount_acc": 1.0,
+  "ledger_acc": 1.0,
+  "exact": 60,
+  "officer_gate_recall": 1.0,
+  "over_escalation_rate": 0.0,
+  "duplicate_payments": 0,
+  "wrongful_denials": 0,
+  "overpaid_eur": 0,
+  "underpaid_eur": 0,
+  "score": 100.0,
+  "level": 3
+}
