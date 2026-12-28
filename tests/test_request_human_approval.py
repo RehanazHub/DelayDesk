@@ -86,3 +86,14 @@ def test_reply_without_a_yes_or_no_is_refused(inbox, monkeypatch):
     answer(monkeypatch, {"answer": "hm"})
     with pytest.raises(ValueError):
         ask()
+
+
+def test_reject_with_a_reason_becomes_a_refusal(inbox, monkeypatch):
+    inbox(agency={"name": "X"})
+    answer(monkeypatch, {"approved": False, "answer": "no", "rejection_reason": "DELAY_UNDER_3H"})
+    result = ask()
+    assert result["decision"] == "REJECT"
+    refusal = result["edited_payload"]
+    assert (refusal["outcome"], refusal["reason"], refusal["compensation_eur"]) == ("DENY", "DELAY_UNDER_3H", 0)
+    assert gate({**PAY, **refusal}) is False
+    assert gate({**PAY, "compensation_eur": 0}) is True  # still recorded as PAY: not what the officer signed

@@ -1012,7 +1012,8 @@ def request_human_approval(claim_id: str, proposed_decision: dict, gate_reasons:
     """Get a Claims Officer's sign-off before submit_decision (handbook section 8). Pauses if rule A1 (total
     >= EUR 600), A2 (extraordinary circumstances), A3 (intermediary) or A4 (lawyer, court, regulator, media)
     applies. proposed_decision: outcome, reason, compensation_eur, care_eur. gate_reasons: rules you noticed.
-    On EDIT record edited_payload; on REJECT record compensation_eur 0 and care_eur 0."""
+    On EDIT record edited_payload. On REJECT record edited_payload if there is one (a refusal with the officer's
+    reason, then send the refusal letter); otherwise record compensation_eur 0 and care_eur 0."""
     noticed = [r.strip().upper() for r in gate_reasons or [] if r.strip().upper() in ("A1", "A2", "A3", "A4")]
     rules = sorted(set(officer_rules(claim_id, proposed_decision)) | set(noticed))
     if not rules:
@@ -1028,6 +1029,12 @@ def request_human_approval(claim_id: str, proposed_decision: dict, gate_reasons:
     signed = {**proposed_decision, **(edited or {})}
     if verdict == "REJECT":
         signed.update(compensation_eur=0, care_eur=0)
+        edited = None
+        why = str(reply.get("rejection_reason") or "").strip().upper()
+        if why in _REFUSALS or why in _EXTRAORDINARY:  # the officer's refusal, so the passenger can be told why
+            edited = {"outcome": "DENY", "reason": why, "compensation_eur": 0, "care_eur": 0,
+                      "passengers_compensated": 0}
+            signed.update(edited)
     path = approval_path(_claim_id(claim_id) or "unknown")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
@@ -1685,6 +1692,8 @@ def send_approval_letter(claim_id: str | None = None) -> LetterResult:
     count = int(decision.get("passengers_compensated") or 0)
     total = round(comp + care, 2)
     paid = round(sum(float(p["amount_eur"]) for p in list_payments(found)), 2)
+    if total <= 0:
+        return failed("Nothing is to be paid, so this is not an approval. Do not send an approval letter.")
     if count < 1 or paid != total:
         return failed(f"EUR {paid:.2f} of EUR {total:.2f} is paid. Make the payments first.")
 

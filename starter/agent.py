@@ -71,7 +71,7 @@ def _signed_off(claim_id: str) -> dict | None:
 def _matches(sign_off: dict, args: dict) -> bool:
     signed = sign_off["signed"]
     same = all(float(args.get(k) or 0) == float(signed.get(k) or 0) for k in ("compensation_eur", "care_eur"))
-    if sign_off["decision"] == "REJECT":
+    if sign_off["decision"] == "REJECT" and signed.get("outcome") != "DENY":
         return same
     return same and all(args.get(k) == signed[k] for k in ("outcome", "reason") if k in signed)
 

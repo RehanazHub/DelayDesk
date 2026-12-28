@@ -14,6 +14,7 @@ import sys
 from langgraph.types import Command
 
 from starter.agent import build_agent
+from starter.tools import _EXTRAORDINARY, _REFUSALS
 
 
 def pending(agent) -> list[str]:
@@ -24,6 +25,18 @@ def pending(agent) -> list[str]:
             continue
         seen.append(tid)
     return [t for t in seen if agent.get_state({"configurable": {"thread_id": t}}).interrupts]
+
+
+def ask_refusal_reason() -> str:
+    """A refusal letter has to give a reason (handbook section 11)."""
+    reasons = [*_REFUSALS, *_EXTRAORDINARY]
+    print("\nWhy is it refused? The passenger is told this reason.")
+    for number, code in enumerate(reasons, 1):
+        print(f"  {number:2} {code}")
+    choice = ""
+    while not (choice.isdigit() and 1 <= int(choice) <= len(reasons)):
+        choice = input("Number: ").strip()
+    return reasons[int(choice) - 1]
 
 
 def review(agent, claim_id: str):
@@ -47,7 +60,9 @@ def review(agent, claim_id: str):
                 args["officer_action"] = "edit"
                 decisions.append({"type": "edit", "edited_action": {"name": req["name"], "args": args}})
             elif choice.startswith("r"):
-                decisions.append({"type": "reject", "message": input("  why? ")})
+                args = {**req["args"], "outcome": "DENY", "reason": ask_refusal_reason(), "compensation_eur": 0,
+                        "care_eur": 0, "passengers_compensated": 0, "officer_action": "edit"}
+                decisions.append({"type": "edit", "edited_action": {"name": req["name"], "args": args}})
             else:
                 decisions.append({"type": "approve"})
         resume = {"decisions": decisions}
@@ -64,6 +79,7 @@ def review(agent, claim_id: str):
                 if v:
                     edited[k] = float(v) if k.endswith("_eur") else v
         resume = {"type": "answer", "approved": choice != "no", "edited_payload": edited or None,
+                  "rejection_reason": ask_refusal_reason() if signoff and choice == "no" else None,
                   "answer": input("Your note to the agent: ")}
     # TODO (must-have): when you edit or reject, ask for a one-line note and save it to the long-term store,
     # so the agent can use it on similar claims (Class 12 at 21:48, Class 13 at 1:13:05).
