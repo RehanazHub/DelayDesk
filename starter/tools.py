@@ -1581,6 +1581,35 @@ _NEEDED = {
 }
 
 
+def _send_too_early(claim_id: str) -> LetterResult:
+    """Ask an early claimant to file again. The code checks for itself that it is early; nothing is decided."""
+    try:
+        _assess(claim_id, None, [], {"passengers": 0, "comp": 0.0, "care": 0.0})
+        stop = None
+    except _Stop as found:
+        stop = found
+    if stop is None or stop.status != "TOO_EARLY":
+        return LetterResult(letter_id=None, status="ERROR", body="", error="This claim was not sent too early")
+    claim = _claim_file(claim_id)
+    pnr = _clean_pnr(claim.get("booking_reference"))
+    person = (claim.get("passengers") or [{}])[0]
+    name = f"{person.get('first_name', '')} {person.get('last_name', '')}".strip()
+    to = next((r["contact_email"] for r in _csv_rows("bookings", pnr) if r.get("contact_email")), None)
+    to = to or f"claimant of {claim_id} (reply by {claim.get('channel') or 'the channel used'})"
+    language = (claim.get("language") or "en").lower()
+    if language == "de":
+        subject = f"Ihre Anfrage {claim_id}: bitte später erneut einreichen"
+        body = (f"Guten Tag {name},\n\n{_TOO_EARLY[stop.question]}\n\n"
+                "Mit freundlichen Grüßen\nPassenger Claims Unit, Corvia Airways")
+    else:
+        subject = f"Your claim {claim_id}: please file again later"
+        body = f"Dear {name},\n\n{stop.question}\n\nKind regards,\nPassenger Claims Unit, Corvia Airways"
+        if language != "en":
+            body = _in_english(body)
+    letter = send_letter(claim_id, to, subject, body)
+    return LetterResult(letter_id=letter["letter_id"], status="SENT", body=body, error=None)
+
+
 @tool
 def send_need_info_letter(claim_id: str | None = None, reason_code: str | None = None,
                           prompt_message: str | None = None) -> LetterResult:
@@ -1594,6 +1623,8 @@ def send_need_info_letter(claim_id: str | None = None, reason_code: str | None =
     reason, extra = (reason_code or "").strip().upper(), (prompt_message or "").strip()
     if found is None:
         return failed(f"No claim {claim_id} in the inbox")
+    if reason == "TOO_EARLY":
+        return _send_too_early(found)
     if reason not in _NEEDED:
         return failed(f"Unknown reason_code '{reason}'. Use one of {', '.join(_NEEDED)}.")
     record = os.path.join(run_dir(), "decided", f"{found}.json")
@@ -1735,7 +1766,7 @@ def send_approval_letter(claim_id: str | None = None) -> LetterResult:
 
 
 class Assessment(TypedDict):
-    status: str                  # "OK", "ASK_OFFICER" or "ERROR"
+    status: str                  # "OK", "ASK_OFFICER", "TOO_EARLY" or "ERROR"
     outcome: str | None          # PAY, CARE_ONLY, DENY or NEED_INFO
     reason: str | None
     passengers_compensated: int
@@ -1762,6 +1793,15 @@ def _checked(result: dict, what: str) -> dict:
     return result
 
 
+# What verify_flight_operated says to an early claim, and the same in German
+_TOO_EARLY = {
+    "Your flight has not landed yet. Please file again after arrival.":
+        "Ihr Flug ist noch nicht gelandet. Bitte reichen Sie den Antrag nach der Ankunft erneut ein.",
+    "Please try again later, after the system has more details.":
+        "Bitte versuchen Sie es später erneut, wenn uns mehr Angaben vorliegen.",
+}
+
+
 def _minutes_after(later: str, earlier: str) -> int:
     return int((_utc(later) - _utc(earlier)).total_seconds() // 60)
 
@@ -1771,7 +1811,7 @@ def assess_claim(claim_id: str | None = None, officer_comp_due: bool | None = No
     """Decide a claim by the handbook: runs every check in order and stops at the first one that decides it.
     Returns outcome, reason, amounts, the officer rules that apply and the reasoning. It pays and records nothing.
     status ASK_OFFICER: put "question" to ask_officer. officer_comp_due: the officer's ruling on a delay of
-    exactly 180 minutes, then call this again."""
+    exactly 180 minutes, then call this again. status TOO_EARLY: send_need_info_letter with reason_code TOO_EARLY."""
     steps: list[str] = []
     totals = {"passengers": 0, "comp": 0.0, "care": 0.0}
     found = _claim_id(claim_id)
@@ -1861,8 +1901,13 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
     prior = _checked(check_prior_payouts.invoke({"pnr": pnr, "flight_number": fn, "flight_date": day}), "Earlier payments")
 
     # 6. operated by us, and in scope
-    operated = _checked(verify_flight_operated.invoke(
-        {"flight_number": disrupted[0], "flight_date": disrupted[1], "received_utc": claim.get("received_utc")}), "The flight")
+    operated = verify_flight_operated.invoke(
+        {"flight_number": disrupted[0], "flight_date": disrupted[1], "received_utc": claim.get("received_utc")})
+    said = operated.get("error") or operated.get("message")
+    if operated.get("status") == "ERROR" and said in _TOO_EARLY:
+        steps.append("The claim was sent before the outcome of the flight was known")
+        raise _Stop("TOO_EARLY", question=said)
+    operated = _checked(operated, "The flight")
     origin, destination = first["origin"], last["destination"]
     measured = _checked(calculate_compensation.invoke(
         {"origin": origin, "destination": destination, "passenger_count": len(people)}), "The distance")

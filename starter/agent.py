@@ -38,6 +38,7 @@ For the one claim you are given:
    status ASK_OFFICER: ask_officer with its question. For "exactly 180 minutes", call assess_claim again with
    officer_comp_due. Otherwise decide from the officer's answer and the records; a reply that no further
    information is available is not a ruling.
+   status TOO_EARLY: send_need_info_letter with reason_code TOO_EARLY, then stop. No officer and no decision.
 3. request_human_approval with the outcome, reason, compensation_eur and care_eur. It pauses only when a rule
    applies. Put A4 in gate_reasons if the message mentions a lawyer, court, regulator or the media in any language.
    If the officer edits or rejects, the officer's version wins.
