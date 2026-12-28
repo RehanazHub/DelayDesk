@@ -1732,7 +1732,7 @@ def _checked(result: dict, what: str) -> dict:
     return result
 
 
-def _minutes(later: str, earlier: str) -> int:
+def _minutes_after(later: str, earlier: str) -> int:
     return int((_utc(later) - _utc(earlier)).total_seconds() // 60)
 
 
@@ -1822,7 +1822,7 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
     if any(f is None for f in flights.values()):
         _ask("A booked flight is missing from the operations records.")
     cancelled = [k for k, f in flights.items() if f["status"] == "CANCELLED"]
-    delayed = {k: _minutes(f["off_block_utc"], f["sched_dep_utc"]) for k, f in flights.items() if f["off_block_utc"]}
+    delayed = {k: _minutes_after(f["off_block_utc"], f["sched_dep_utc"]) for k, f in flights.items() if f["off_block_utc"]}
     disrupted = cancelled[0] if cancelled else max(delayed, key=delayed.get) if delayed else claimed
     record = flights[disrupted]
     dep_delay = delayed.get(disrupted)
@@ -1893,7 +1893,7 @@ def _assess(claim_id: str, officer_comp_due: bool | None, steps: list[str], tota
         new = next((r for r in _csv_rows("reaccommodation", pnr) if r["reason"] == "DENIED_BOARDING"), None)
         replacement = new and _flight(new["new_flight"], new["new_date"])
         if replacement and replacement["first_door_open_utc"]:
-            late = _minutes(replacement["first_door_open_utc"], flights[(last["flight_no"], last["dep_date"])]["sched_arr_utc"])
+            late = _minutes_after(replacement["first_door_open_utc"], flights[(last["flight_no"], last["dep_date"])]["sched_arr_utc"])
             rerouted = late <= band
     elif cancelled:
         eligible_reason = "ELIGIBLE_CANCELLATION"
